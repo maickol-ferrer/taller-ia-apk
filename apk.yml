@@ -1,0 +1,40 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar app
+        run: |
+          mkdir -p www ~/.android
+          cp index.html www/
+          cp debug.keystore ~/.android/debug.keystore
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i @capacitor-community/speech-recognition@7 || echo "sin plugin de voz"
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.taller.ia","appName":"Taller IA","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}
+          EOF
+          npx cap add android
+          npx cap sync android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Compilar
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TallerIA-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
