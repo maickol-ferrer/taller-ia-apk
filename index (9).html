@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taller IA</title>
+<style>
+:root{--bg:#13151b;--sf:#1d2129;--sf2:#262b36;--tx:#ebe8e1;--mu:#8e95a6;--ac:#5fd4b0;--er:#ff7a7a;--bd:#303644}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+header h1{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+header small{font-size:12px;white-space:nowrap;cursor:pointer}
+button{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);color:#08201a;border-color:var(--ac);font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac)}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:92%;padding:10px 12px;border-radius:14px;background:var(--sf);word-wrap:break-word;overflow-wrap:anywhere}
+.m.user{align-self:flex-end;background:var(--sf2)}
+.m .by{display:block;color:var(--mu);font-size:12px;margin-top:6px}
+.m.err{border:1px solid var(--er);color:var(--er);white-space:pre-wrap}
+pre{background:#0c0e12;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}
+.file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid var(--bd);border-radius:10px;background:#171a21}
+.file b{flex:1;min-width:120px;overflow-wrap:anywhere}
+.file button{padding:6px 10px;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--mu);padding:20px}
+#tray{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px}
+.chip{background:var(--sf2);border-radius:20px;padding:4px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
+.chip i{font-style:normal;color:var(--er)}
+form{display:flex;gap:8px;padding:10px 14px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:140px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit}
+.ov{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);z-index:5}
+.ov.on{display:flex}
+.ov .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.ov .bar h2{flex:1;margin:0;font-size:16px}
+.ov .body{flex:1;overflow-y:auto;padding:14px}
+iframe{flex:1;border:0;background:#fff}
+.pv{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.pv label{display:grid;gap:3px;color:var(--mu);font-size:12px}
+.pv input,.pv select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inl{width:100%;height:340px;border:1px solid var(--bd);border-radius:10px;background:#fff;margin-bottom:6px}
+details{margin:6px 0}
+#opts{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 4px}#md,#pj{max-width:130px;background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:5px 8px;font:inherit;font-size:13px}
+#opts button{padding:5px 14px;font-size:13px;border-radius:20px}
+#tb1.on,#tb2.on,#bt.on,#bw.on,#bk.on,#bm.on{background:var(--ac);color:#08201a;border-color:var(--ac);font-weight:700}
+#pin{max-width:96px;background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 4px;font:inherit}
+.li{display:flex;gap:8px;padding-left:4px}table{border-collapse:collapse;margin:6px 0;display:block;overflow-x:auto}th,td{border:1px solid var(--bd);padding:4px 8px}th{background:var(--sf2)}.m h3,.m h4,.m h5,.m h6{margin:10px 0 4px}.katex-display{overflow-x:auto;overflow-y:hidden;margin:6px 0}.nb{margin-top:8px;padding:4px 10px;font-size:12px;color:var(--mu)}#bh{padding:8px 11px}.ov h3{margin:14px 0 6px;color:var(--mu);font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mu);margin-right:8px}.dot.ok{background:var(--ac)}.dot.err{background:var(--er)}.pv.bad{border-color:var(--er)}
+@media (prefers-reduced-motion:no-preference){.m{animation:in .15s ease-out}@keyframes in{from{opacity:0}}}
+.pvx{max-height:340px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:6px;background:var(--sf2)}#bl.on{background:var(--ac);color:#08201a;border-color:var(--ac);font-weight:700}</style></head><body>
+<header><button id="bh" aria-label="Chats y libreta">☰</button><h1 id="ttl">Taller IA</h1><small id="st"></small><select id="pin" aria-label="Proveedor"></select><button id="bs" aria-label="Ajustes">Ajustes</button></header>
+<div id="chat"></div>
+<div id="tray"></div>
+<div id="opts"><button type="button" id="bt">Equipo</button><button type="button" id="bw">Web</button><button type="button" id="bk">Conectores</button><button type="button" id="bl">Libro</button><button type="button" id="bpro">Pro</button><button type="button" id="bx">Más</button><select id="md" aria-label="Modo"><option value="">Normal</option><option value="estudio">Estudio</option><option value="negocio">Negocio</option><option value="plan">Plan</option></select><select id="pj" aria-label="Proyecto"></select></div>
+<form id="f">
+ <button type="button" id="bc" aria-label="Adjuntar">+</button>
+ <button type="button" id="bm" aria-label="Dictar">Voz</button>
+ <textarea id="t" rows="1" placeholder="Escribe, adjunta, o /imagen descripción"></textarea>
+ <button class="p" id="sb">Enviar</button>
+ <input id="fi" type="file" multiple hidden>
+</form>
+
+<div class="ov" id="sdv"><div class="bar"><h2>Chats y libreta</h2><button id="sdc">Cerrar</button></div>
+<div class="bar"><button id="tb1">Chats</button><button id="tb2">Libreta</button></div><div class="body" id="sd"></div></div>
+
+<div class="ov" id="cnv"><div class="bar"><h2>Conectores</h2><button id="cnc">Cerrar</button></div><div class="body" id="cnl"></div></div>
+
+<div class="ov" id="set"><div class="bar"><h2>Proveedores de IA</h2><button id="cl">Cerrar</button></div>
+<div class="body"><button class="p" id="pt" style="width:100%;margin-bottom:10px">Probar todas las IAs</button><button id="cb" style="width:100%;margin-bottom:12px">Conectores (búsqueda, fotos, estudio…)</button><div class="row" style="margin-bottom:12px">
+ <select id="ps" style="flex:1;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px"></select>
+ <button class="p" id="pa">Agregar</button></div>
+ <div id="pl"></div>
+ <div class="pv"><span style="color:var(--mu);font-size:12px">Proyectos: cada uno guarda un contexto (de qué trata, tus metas). Al elegirlo arriba, la IA lo tiene en cuenta y tus notas se guardan en su carpeta.</span><input id="pjn" placeholder="Nombre del proyecto"><textarea id="pjc" rows="3" placeholder="Contexto: de qué trata, para quién, metas, datos importantes"></textarea><button class="p" id="pjs">Guardar proyecto</button><div id="pjl"></div></div>
+ <div class="pv"><span style="color:var(--mu);font-size:12px">Sobre mí (la IA lo tendrá en cuenta en sus respuestas):</span><textarea id="abt" rows="4" placeholder="Ej: Vivo en Maracaibo, estudio..., tengo un negocio de..."></textarea></div>
+ <div class="pv"><span style="color:var(--mu);font-size:12px">Importar en lote, una línea por clave:<br>nombre | url | modelo | clave | opciones (vision, codigo, investigacion, redaccion)</span>
+ <textarea id="bulk" rows="5" placeholder="Groq | https://api.groq.com/openai/v1 | llama-3.3-70b-versatile | gsk_..."></textarea>
+ <button class="p" id="imp">Importar</button></div>
+ <p style="color:var(--mu);font-size:13px">Las claves se guardan solo en este teléfono. Se prueban de arriba hacia abajo y la app salta a la siguiente si una falla o llega a su límite.</p>
+</div></div>
+
+<div class="ov" id="pvw"><div class="bar" style="flex-wrap:wrap"><h2 id="pvn" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></h2><select id="pth" aria-label="Tema" style="background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 4px;font:inherit"><option value="">Original</option><option value="papel">Papel</option><option value="sepia">Sepia</option><option value="oscuro">Oscuro</option></select><button id="psh">Compartir</button><button id="pp">PDF / Imprimir</button><button id="pc">Cerrar</button></div><iframe id="fr" sandbox="allow-scripts allow-modals"></iframe></div>
+
+<div class="ov" id="mas"><div class="bar"><h2>Más herramientas</h2><button id="mc">Cerrar</button></div><div class="body" id="masb"></div><input id="bif" type="file" accept=".json,application/json" hidden></div>
+
+<div class="ov" id="pro"><div class="bar"><h2 id="prt">Herramientas Pro</h2><button id="pk">Atrás</button><button id="pcl">Cerrar</button></div><div class="body" id="prb"></div><input id="lf" type="file" multiple hidden><input id="df" type="file" accept=".csv,.xlsx,.xls,.txt" hidden><input id="rf" type="file" accept="audio/*,video/*,.txt,.docx,.pdf" hidden><input id="cf" type="file" accept="image/*" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const SYS=`Eres un asistente de trabajo. Responde en el idioma del usuario, directo y breve. REGLA IMPORTANTE: documentos, libros, ebooks, informes, investigaciones, guías, cartas, trabajos escritos y cualquier PDF se entregan SIEMPRE como UN solo archivo .html bien maquetado (portada, títulos, párrafos), nunca como .tex, .md ni .txt, para que el usuario lo vea con vista previa. Solo entrega código de programación (py, js, java, etc.) si el usuario lo pide de forma explícita con palabras como código, programa o script. Cuando el usuario pida crear archivos (HTML, código, texto, CSV, JSON, apps, juegos, documentos para PDF), entrega CADA archivo así, con el nombre real:
+\`\`\`file:nombre.ext
+contenido completo
+\`\`\`
+Para PDF, entrega un archivo .html bien maquetado para imprimir. Un juego o app web debe ser un solo .html autónomo. Si el usuario adjunta fotos o videos, analízalos. Las imágenes adjuntas se llaman IMG1, IMG2… Para ponerlas dentro de un HTML/PDF escribe <img src="{{IMG1}}" style="max-width:100%"> (la app cambia el marcador por la foto real). Nunca inventes URLs de imágenes. Si el usuario adjunta archivos, verás su texto bajo [Archivo: nombre]. Para editarlos devuelve el archivo COMPLETO ya editado, con el mismo nombre, en un bloque file. Un PDF editado se entrega como .html listo para imprimir a PDF; avisa que el diseño original puede cambiar. Formato: escribe las fórmulas en LaTeX con $...$ (en línea) y $$...$$ (en bloque), y la química con \\ce{...}, por ejemplo $\\ce{2H2 + O2 -> 2H2O}$. Muestra el procedimiento paso a paso, con tablas o listas cuando ayude. Para dibujos y diagramas (física, geometría, circuitos, moléculas) entrega un archivo .svg completo con viewBox, y se verá en el chat. Si aparecen [Resultados de conectores], úsalos y cita la fuente. Para mostrar fotos usa ![descripción](url) con la URL https exacta que recibiste; nunca inventes URLs. Para enlaces usa [texto](url).`;
+
+const PRESETS={
+ groq:{name:'Groq',type:'openai',url:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',vision:false},
+ gemini:{name:'Gemini',type:'gemini',url:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-flash-latest',vision:true},
+ openrouter:{name:'OpenRouter',type:'openai',url:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',vision:false},
+ mistral:{name:'Mistral',type:'openai',url:'https://api.mistral.ai/v1',model:'mistral-small-latest',vision:false},
+ cerebras:{name:'Cerebras',type:'openai',url:'https://api.cerebras.ai/v1',model:'llama-3.3-70b',vision:false},
+ deepseek:{name:'DeepSeek',type:'openai',url:'https://api.deepseek.com',model:'deepseek-chat',vision:false},
+ xai:{name:'xAI',type:'openai',url:'https://api.x.ai/v1',model:'',vision:false},
+ huggingface:{name:'Hugging Face',type:'openai',url:'https://router.huggingface.co/v1',model:'',vision:false},
+ cohere:{name:'Cohere',type:'openai',url:'https://api.cohere.ai/compatibility/v1',model:'',vision:false},
+ llm7:{name:'LLM7.io',type:'openai',url:'https://api.llm7.io/v1',model:'',vision:false},
+ modelscope:{name:'ModelScope',type:'openai',url:'https://api-inference.modelscope.cn/v1',model:'',vision:false},
+ nvidia:{name:'NVIDIA',type:'openai',url:'https://integrate.api.nvidia.com/v1',model:'meta/llama-3.1-70b-instruct',vision:false},
+ sambanova:{name:'SambaNova',type:'openai',url:'https://api.sambanova.ai/v1',model:'',vision:false},
+ perplexity:{name:'Perplexity (busca con fuentes)',type:'openai',url:'https://api.perplexity.ai',model:'sonar',vision:false},
+ together:{name:'Together AI',type:'openai',url:'https://api.together.xyz/v1',model:'meta-llama/Llama-3.3-70B-Instruct-Turbo',vision:false},
+ github:{name:'GitHub Models',type:'openai',url:'https://models.github.ai/inference',model:'openai/gpt-4.1-mini',vision:false},
+ custom:{name:'Otra (compatible OpenAI)',type:'openai',url:'',model:'',vision:false}
+};
+let prov=ld('prov',[]),hist=[],atts=[],files={},gal=[],pin=ld('pin',''),cool={},rr=0,busy=false;
+
+let chats=ld('chats',null)||[{id:1,title:'Chat nuevo',msgs:ld('hist',[])}],cur=ld('cur',chats[0].id),notes=ld('notes',[]),tab='chats';
+hist=(chats.find(c=>c.id===cur)||chats[0]).msgs;
+function saveChats(){
+ const c=chats.find(x=>x.msgs===hist);
+ if(c&&c.pj==null)c.pj=curpj;
+ if(c&&c.title==='Chat nuevo'){const u=hist.find(m=>m.role==='user');if(u)c.title=u.content.slice(0,30)||'Chat'}
+ sv('chats',chats.map(c=>({...c,msgs:c.msgs.slice(-60).map(m=>({...m,atts:undefined,ctx:undefined}))})));sv('cur',cur);
+}
+let cons=ld('cons',{}),autocon=ld('autocon',true),lastCons=[];const hs={};
+const E=encodeURIComponent,J={'Content-Type':'application/json'};
+const fj=async(u,o)=>{const x=await fetch(u,o);if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,80));return x.json()};
+const CON={
+ tavily:{n:'Tavily',d:'buscar en la web: información actual, noticias, datos',k:1,run:async(q,k)=>{const x=await fj('https://api.tavily.com/search',{method:'POST',headers:{...J,Authorization:'Bearer '+k},body:JSON.stringify({query:q,max_results:5,include_answer:true})});return(x.answer?x.answer+'\n':'')+x.results.map(v=>`- ${v.title}: ${v.content.slice(0,300)} (${v.url})`).join('\n')}},
+ brave:{n:'Brave Search',d:'buscar en la web',k:1,run:async(q,k)=>(await fj('https://api.search.brave.com/res/v1/web/search?count=5&q='+E(q),{headers:{'X-Subscription-Token':k}})).web.results.map(v=>`- ${v.title}: ${v.description} (${v.url})`).join('\n')},
+ serper:{n:'Serper',d:'resultados de Google',k:1,run:async(q,k)=>(await fj('https://google.serper.dev/search',{method:'POST',headers:{...J,'X-API-KEY':k},body:JSON.stringify({q})})).organic.slice(0,5).map(v=>`- ${v.title}: ${v.snippet} (${v.link})`).join('\n')},
+ jina:{n:'Jina Reader',d:'leer el texto de una página web; la consulta debe ser la URL',k:0,t:'https://example.com',run:async q=>{const u=(q.match(/https?:\/\/\S+/)||[q])[0],x=await fetch('https://r.jina.ai/'+u);if(!x.ok)throw new Error(x.status);return(await x.text()).slice(0,6000)}},
+ newsapi:{n:'NewsAPI',d:'noticias recientes de medios',k:1,run:async(q,k)=>(await fj('https://newsapi.org/v2/everything?pageSize=5&sortBy=publishedAt&q='+E(q)+'&apiKey='+k)).articles.map(a=>`- ${a.title}: ${a.description} (${a.url})`).join('\n')},
+ gnews:{n:'GNews',d:'noticias recientes',k:1,run:async(q,k)=>(await fj(`https://gnews.io/api/v4/search?max=5&q=${E(q)}&apikey=${k}`)).articles.map(a=>`- ${a.title}: ${a.description} (${a.url})`).join('\n')},
+ openalex:{n:'OpenAlex',d:'artículos científicos y académicos (título, año, citas, DOI)',k:0,run:async q=>(await fj('https://api.openalex.org/works?per-page=5&search='+E(q))).results.map(w=>`- ${w.display_name} (${w.publication_year}, citas: ${w.cited_by_count}) ${w.doi||''}`).join('\n')},
+ arxiv:{n:'arXiv',d:'artículos científicos de física, matemática y computación (en inglés)',k:0,run:async q=>{const x=new DOMParser().parseFromString(await(await fetch('https://export.arxiv.org/api/query?max_results=5&search_query=all:'+E(q))).text(),'text/xml');return[...x.querySelectorAll('entry')].map(e=>`- ${e.querySelector('title').textContent.trim()}: ${e.querySelector('summary').textContent.trim().slice(0,300)} (${e.querySelector('id').textContent})`).join('\n')}},
+ semantic:{n:'Semantic Scholar',d:'artículos académicos con resumen',k:0,run:async q=>(await fj('https://api.semanticscholar.org/graph/v1/paper/search?limit=5&fields=title,year,abstract,url&query='+E(q))).data.map(v=>`- ${v.title} (${v.year}): ${(v.abstract||'').slice(0,250)} ${v.url}`).join('\n')},
+ wolfram:{n:'Wolfram Alpha',d:'cálculos exactos de matemática, física, química y datos; consulta corta en inglés, ej: integrate x^2',k:1,t:'2+2',run:async(q,k)=>{const x=await fetch('https://api.wolframalpha.com/v1/result?appid='+k+'&i='+E(q));if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,60));return x.text()}},
+ pubchem:{n:'PubChem',d:'datos de un compuesto químico por su nombre en inglés (fórmula, masa, SMILES)',k:0,t:'aspirin',run:async q=>JSON.stringify((await fj(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${E(q)}/property/MolecularFormula,MolecularWeight,IUPACName,CanonicalSMILES/JSON`)).PropertyTable.Properties[0])},
+ pexels:{n:'Pexels',d:'buscar fotos gratis',k:1,run:async(q,k)=>(await fj('https://api.pexels.com/v1/search?per_page=6&query='+E(q),{headers:{Authorization:k}})).photos.map(v=>`- ${v.alt||q} por ${v.photographer}: ${v.src.large} (página: ${v.url})`).join('\n')},
+ unsplash:{n:'Unsplash',d:'buscar fotos gratis de alta calidad',k:1,run:async(q,k)=>(await fj(`https://api.unsplash.com/search/photos?per_page=6&query=${E(q)}&client_id=${k}`)).results.map(v=>`- ${v.alt_description||q} por ${v.user.name}: ${v.urls.regular} (página: ${v.links.html})`).join('\n')},
+ pixabay:{n:'Pixabay',d:'buscar fotos e ilustraciones gratis',k:1,run:async(q,k)=>(await fj(`https://pixabay.com/api/?per_page=6&image_type=photo&q=${E(q)}&key=${k}`)).hits.map(v=>`- ${v.tags} por ${v.user}: ${v.largeImageURL} (página: ${v.pageURL})`).join('\n')},
+ youtube:{n:'YouTube',d:'buscar videos de YouTube',k:1,run:async(q,k)=>(await fj(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${E(q)}&key=${k}`)).items.map(v=>`- ${v.snippet.title} (${v.snippet.channelTitle}) https://youtu.be/${v.id.videoId}`).join('\n')},
+ deepl:{n:'DeepL',d:'traducir textos; la consulta es "IDIOMA: texto", por ejemplo "EN: hola"',k:1,t:'ES: hello',run:async(q,k)=>{const m=q.match(/^([A-Za-z-]{2,5}):\s*([\s\S]+)/)||[0,'ES',q];return(await fj(`https://api${k.endsWith(':fx')?'-free':''}.deepl.com/v2/translate`,{method:'POST',headers:{...J,Authorization:'DeepL-Auth-Key '+k},body:JSON.stringify({text:[m[2]],target_lang:m[1].toUpperCase()})})).translations[0].text}},
+ openmeteo:{n:'Open-Meteo',d:'clima actual y pronóstico de 3 días de una ciudad',k:0,t:'Caracas',run:async q=>{const g=(await fj('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+E(q))).results[0],w=await fj(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=3`);return g.name+': '+JSON.stringify(w.current)+' '+JSON.stringify(w.daily)}},
+ dolarapi:{n:'DolarApi Venezuela',d:'tasas del dólar en Venezuela (BCV, paralelo)',k:0,run:async()=>(await fj('https://ve.dolarapi.com/v1/dolares')).map(v=>`- ${v.nombre}: ${v.promedio} (${v.fechaActualizacion})`).join('\n')},
+ ocrspace:{n:'OCR.space',d:'lee PDFs escaneados; se usa solo al adjuntar un PDF sin texto (límite gratis: 1 MB)',k:1,special:1},
+ telegram:{n:'Telegram',d:'enviar respuestas a tu Telegram (botón en cada respuesta)',k:1,h:'TOKEN|ID_DEL_CHAT',send:1,t:'Prueba de Taller IA',run:async(q,k)=>{const[t,c]=k.split('|');await fj(`https://api.telegram.org/bot${t.trim()}/sendMessage`,{method:'POST',headers:J,body:JSON.stringify({chat_id:(c||'').trim(),text:q.slice(0,4000)})});return 'ok'}},
+ discord:{n:'Discord',d:'enviar respuestas a un canal (botón en cada respuesta)',k:1,h:'URL del webhook',send:1,t:'Prueba de Taller IA',run:async(q,k)=>{const x=await fetch(k.trim(),{method:'POST',headers:J,body:JSON.stringify({content:q.slice(0,1900)})});if(!x.ok)throw new Error(x.status);return 'ok'}},
+ wikipedia:{n:'Wikipedia',d:'resumen enciclopédico de un tema (español)',k:0,t:'Venezuela',run:async q=>Object.values((await fj('https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=900&format=json&origin=*&gsrsearch='+E(q.slice(0,150)))).query.pages).map(p=>'- '+p.title+': '+p.extract).join('\n')},
+ googlebooks:{n:'Google Books',d:'buscar libros: título, autor, año y descripción',k:0,t:'psicología',run:async q=>(await fj('https://www.googleapis.com/books/v1/volumes?maxResults=5&q='+E(q))).items.map(v=>{const i=v.volumeInfo;return '- '+i.title+' ('+(i.authors||[]).join(', ')+', '+(i.publishedDate||'')+'): '+(i.description||'').slice(0,200)}).join('\n')},
+ crossref:{n:'Crossref',d:'artículos científicos por tema (título, año, DOI)',k:0,t:'machine learning',run:async q=>(await fj('https://api.crossref.org/works?rows=5&select=title,DOI,issued&query='+E(q))).message.items.map(w=>'- '+(w.title||[''])[0]+' ('+(((w.issued||{})['date-parts']||[[]])[0][0]||'')+') https://doi.org/'+w.DOI).join('\n')},
+ coingecko:{n:'CoinGecko',d:'precio de criptomonedas en USD; la consulta son los ids separados por coma, ej: bitcoin,ethereum,tether',k:0,t:'bitcoin',run:async q=>JSON.stringify(await fj('https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_24hr_change=true&ids='+E(q.toLowerCase().replace(/\s+/g,''))))},
+ frankfurter:{n:'Divisas',d:'tasas de cambio entre monedas como USD, EUR, COP, BRL (no incluye bolívares); consulta: "USD EUR" o "100 USD COP"',k:0,t:'USD EUR',run:async q=>{const c=(q.match(/[A-Za-z]{3}/g)||[]).map(v=>v.toUpperCase()),a=(q.match(/\d+(?:\.\d+)?/)||[1])[0];if(c.length<2)throw new Error('usa: USD EUR');const x=await fj('https://api.frankfurter.app/latest?amount='+a+'&from='+c[0]+'&to='+c[1]);return a+' '+c[0]+' = '+x.rates[c[1]]+' '+c[1]+' ('+x.date+')'}},
+ countries:{n:'Países',d:'datos de un país: capital, población, idiomas, moneda',k:0,t:'Colombia',run:async q=>(await fj('https://restcountries.com/v3.1/name/'+E(q)+'?fields=name,capital,population,languages,currencies,region')).slice(0,2).map(c=>'- '+c.name.common+': capital '+(c.capital||[]).join(', ')+', población '+c.population+', región '+c.region+', idiomas '+Object.values(c.languages||{}).join(', ')+', monedas '+Object.keys(c.currencies||{}).join(', ')).join('\n')},
+ osm:{n:'Mapas (OpenStreetMap)',d:'ubicar un lugar o dirección: coordenadas y dirección completa',k:0,t:'Maracaibo',run:async q=>(await fj('https://nominatim.openstreetmap.org/search?format=json&limit=3&q='+E(q))).map(v=>'- '+v.display_name+' (lat '+v.lat+', lon '+v.lon+')').join('\n')},
+ calc:{n:'Calculadora',d:'cálculos aritméticos exactos; la consulta es solo la expresión, ej: (1500*12)/7.5',k:0,t:'2+2*3',run:async q=>{const e=q.replace(/[x×]/gi,'*').replace(/\^/g,'**').replace(/,/g,'.').replace(/%/g,'/100');if(!/^[0-9+\-*/().\s]+$/.test(e))throw new Error('solo números y operadores');return q.trim()+' = '+Function('"use strict";return('+e+')')()}},
+ feriados:{n:'Feriados',d:'días feriados de un país y año; consulta: "VE 2026"',k:0,t:'VE 2026',run:async q=>{const c=(q.match(/\b[A-Za-z]{2}\b/)||['VE'])[0].toUpperCase(),y=(q.match(/\d{4}/)||[new Date().getFullYear()])[0];return(await fj('https://date.nager.at/api/v3/PublicHolidays/'+y+'/'+c)).map(h=>'- '+h.date+': '+h.localName).join('\n')}},
+ qr:{n:'Generador de QR',d:'crear un código QR de un enlace, texto o número; la consulta es el contenido del QR',k:0,t:'https://example.com',run:async q=>'![QR](https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data='+E(q.trim())+')\nEnlace del QR: https://api.qrserver.com/v1/create-qr-code/?size=600x600&data='+E(q.trim())},
+ imgbb:{n:'ImgBB',d:'subir una imagen desde su URL y devolver un enlace público permanente; la consulta es la URL de la imagen',k:1,t:'https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png',run:async(q,k)=>{const u=(q.match(/https?:\/\/\S+/)||[q])[0],f=new FormData();f.append('image',u);const x=await fj('https://api.imgbb.com/1/upload?key='+k,{method:'POST',body:f});return 'Enlace público: '+x.data.url+'\n![img]('+x.data.url+')'}},
+ elevenlabs:{n:'ElevenLabs (voz)',d:'voz narrada; se usa desde Pro → Voz y fondos',k:1,send:1,t:'__ping',run:async(q,k)=>{const r=await tf('https://api.elevenlabs.io/v1/user',{headers:{'xi-api-key':k}},15000);if(!r.ok)throw new Error(r.status===401?'Clave incorrecta o sin permisos':'Error '+r.status);return 'ok'}},
+ removebg:{n:'Remove.bg (quitar fondo)',d:'quitar el fondo de imágenes; se usa desde Pro → Voz y fondos',k:1,send:1,t:'__ping',run:async(q,k)=>{const r=await tf('https://api.remove.bg/v1.0/account',{headers:{'X-Api-Key':k}},15000);if(!r.ok)throw new Error(r.status===403?'Clave incorrecta':'Error '+r.status);return 'ok'}},
+ githubpages:{n:'GitHub Pages (publicar)',d:'publicar tus páginas con enlace real; botón Publicar en cada archivo .html',k:1,send:1,h:'USUARIO|TOKEN',t:'__ping',run:async(q,k)=>{const[u,t]=String(k).split('|');if(!u||!t)throw new Error('Formato: USUARIO|TOKEN');const r=await tf('https://api.github.com/user',{headers:ghHead(t.trim())},15000);if(!r.ok)throw new Error(r.status===401?'Token inválido o vencido':'Error '+r.status);const j=await r.json();if(j.login.toLowerCase()!==u.trim().toLowerCase())throw new Error('El token es de otro usuario ('+j.login+')');return 'ok'}},
+ jinasearch:{n:'Jina Search',d:'buscar en la web con resultados completos (clave gratis en jina.ai)',k:1,run:async(q,k)=>{const x=await fetch('https://s.jina.ai/'+E(q),{headers:{Authorization:'Bearer '+k,Accept:'text/plain'}});if(!x.ok)throw new Error(x.status);return(await x.text()).slice(0,5000)}}
+};
+const conOn=id=>{const s=cons[id];return s&&s.on!=null?!!s.on:(!CON[id].k&&!CON[id].special&&!CON[id].send)};
+const conReady=id=>!CON[id].send&&!CON[id].special&&conOn(id)&&(!CON[id].k||!!(cons[id]&&cons[id].key));
+const NEED=/busc|investig|noticia|actual|hoy|ayer|esta semana|precio|cu[aá]nto (cuesta|vale|est[aá])|tasa|d[oó]lar|bcv|cambio|euro|clima|temperatura|llover|pron[oó]stico|https?:|www\.|traduc|foto|imagen|video|youtube|art[ií]culo|paper|estudios? cient|libro|autor|pa[ií]s|capital|poblaci[oó]n|calcul|cu[aá]nto es|\d\s*[-+*/x×^]\s*\d|qui[eé]n es|qui[eé]n fue|[uú]ltim|202\d|bitcoin|btc|usdt|cripto|moneda|d[oó]nde (queda|est[aá])|direcci[oó]n|qu[ií]mic|compuesto|ecuaci[oó]n|feriado|wikipedia|definici[oó]n|significa/i;
+const quick=t=>{const p=[],u=t.match(/https?:\/\/\S+/);if(u)p.push({id:'jina',consulta:u[0]});if(/d[oó]lar|bcv|tasa del|paralelo/i.test(t)&&!/euro|\beur\b|\bcop\b|peso|convert|cripto|btc|bitcoin|usdt|qu[eé] es|\d+\s*(d[oó]lares|usd)/i.test(t))p.push({id:'dolarapi',consulta:''});if(/^[\s\d+\-*/().,x×^%]{3,}$/.test(t)&&/\d\s*[-+*/x×^]\s*\d/.test(t))p.push({id:'calc',consulta:t.trim()});return p};
+const detectWant=t=>/c[oó]digo|programa|script|html|\bbug\b|error|funci[oó]n|\bapp\b|css|javascript|python/i.test(t)?'código':/investig|busca|analiz|compar|estudi|noticia|datos|cient[ií]fic/i.test(t)?'investigación':/escrib|redact|carta|texto|resum|correo|\bpost\b|ensayo|discurso/i.test(t)?'redacción':undefined;
+async function useCons(txt){
+ lastCons=[];
+ const act=Object.keys(CON).filter(conReady);
+ if(!act.length)return'';
+ let plan=quick(txt).filter(u=>act.includes(u.id));
+ if(!plan.length){
+  if(!NEED.test(txt))return'';
+  status='Eligiendo herramientas…';render();
+  try{
+   const t=(await route([{role:'user',content:'Pedido: '+txt.slice(0,800)}],'Eres un selector de herramientas. Herramientas disponibles:\n'+act.map(id=>'- '+id+': '+CON[id].d).join('\n')+'\nResponde SOLO JSON: {"usar":[{"id":"...","consulta":"..."}]} con 0 a 3 herramientas realmente útiles para el pedido y una consulta corta para cada una (en el idioma que mejor funcione para esa herramienta). Usa [] si ninguna hace falta, por ejemplo en conversación general, redacción o programación.')).text;
+   plan=JSON.parse(t.match(/\{[\s\S]*\}/)[0]).usar||[];
+  }catch(e){return''}
+ }
+ plan=plan.filter(u=>act.includes(u.id)).slice(0,3);
+ if(!plan.length)return'';
+ status='Consultando: '+plan.map(u=>CON[u.id].n).join(', ')+'…';render();
+ const outs=await Promise.all(plan.map(async u=>{try{return '['+CON[u.id].n+']\n'+String(await CON[u.id].run(u.consulta||'',(cons[u.id]||{}).key)).slice(0,3000)}catch(e){return '['+CON[u.id].n+'] error: '+e.message}}));
+ lastCons=plan.map(u=>CON[u.id].n);
+ return '\n\n[Resultados de conectores]\n'+outs.join('\n\n');
+}
+/* ---------- Proveedores ---------- */
+async function callOpenAI(p,msgs){
+ const m=[{role:'system',content:(curSys||SYS)+curX},...msgs.map(x=>{
+  const im=(x.atts||[]).filter(a=>a.type.startsWith('image/'));
+  return {role:x.role,content:im.length?[{type:'text',text:x.content||'Mira esto'},...im.map(a=>({type:'image_url',image_url:{url:`data:${a.type};base64,${a.data}`}}))]:x.content}})];
+ const r=await tf(p.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.key},body:JSON.stringify({model:p.model,messages:m,max_tokens:4096})});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));
+ return (await r.json()).choices[0].message.content;
+}
+async function callGemini(p,msgs){
+ const contents=msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content||'Mira esto'},...(x.atts||[]).map(a=>({inline_data:{mime_type:a.type,data:a.data}}))]}));
+ const r=await tf(`${p.url.replace(/\/$/,'')}/models/${p.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':p.key},body:JSON.stringify({system_instruction:{parts:[{text:(curSys||SYS)+curX}]},contents,generationConfig:{maxOutputTokens:8192},...(web?{tools:[{google_search:{}}]}:{})})});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));
+ const j=await r.json();return j.candidates[0].content.parts.map(x=>x.text||'').join('');
+}
+let curSys='';
+async function tf(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||90000);try{return await fetch(u,{...o,signal:c.signal})}catch(e){throw new Error(e.name==='AbortError'?'tardó demasiado (timeout)':'no se pudo conectar (internet, VPN o bloqueo del servicio)')}finally{clearTimeout(t)}}
+const cd=m=>/^(400|401|404)/.test(m)?600000:/^403/.test(m)?300000:/^429/.test(m)?90000:30000;
+async function route(msgs,sys,want){
+ curSys=sys||'';curX=sys?'':sysX()+memX();
+ const last=msgs[msgs.length-1],hasV=(last.atts||[]).some(a=>a.type.startsWith('video/')),hasA=(last.atts||[]).length>0;
+ let pool=prov.filter(p=>p.on&&p.key&&!(cool[p.id]>Date.now()));
+ if(hasV)pool=pool.filter(p=>p.type==='gemini');else if(hasA)pool=pool.filter(p=>p.vision);
+ if(!pool.length)throw new Error(hasA?'Ningún proveedor activo acepta '+(hasV?'video (usa Gemini).':'imágenes (marca "Acepta imágenes").'):'No hay proveedores activos con clave. Abre Ajustes.');
+ if(pin&&!sys){const q=pool.filter(p=>String(p.id)===String(pin));if(q.length)pool=q}
+ const rot=a=>{if(!a.length)return a;const k=rr++%a.length;return[...a.slice(k),...a.slice(0,k)]};
+ const pf=want?pool.filter(p=>p.rol===want):[];
+ pool=[...rot(pf),...rot(pool.filter(p=>!pf.includes(p)))];
+ const errs=[];
+ for(const p of pool){
+  try{const t=await (p.type==='gemini'?callGemini:callOpenAI)(p,msgs);hs[p.id]={s:'ok'};useC(p,1);return{text:t,by:p.name}}
+  catch(e){useC(p,/^429/.test(e.message)?2:0);hs[p.id]={s:'err',msg:e.message.slice(0,140)};errs.push(p.name+': '+e.message);cool[p.id]=Date.now()+cd(e.message)}
+ }
+ throw new Error('Todos fallaron:\n'+errs.join('\n'));
+}
+
+/* ---------- Equipo de IAs ---------- */
+let team=ld('team',false),web=ld('web',false),status='';
+const ROLES={
+ investigador:'Eres el investigador del equipo. Reúne datos, requisitos y consideraciones útiles para la tarea. Sé concreto y ordenado, sin relleno.',
+ diseñador:'Eres el diseñador del equipo. Define estructura visual, colores y estilos; si aplica entrega HTML/CSS.',
+ programador:'Eres el programador del equipo. Escribe el código completo y funcional. Entrega cada archivo así: ```file:nombre.ext\ncontenido\n``` (un bloque por archivo, sin recortar).',
+ redactor:'Eres el redactor del equipo. Escribe textos claros, bien estructurados y en el idioma del usuario.',
+ revisor:'Eres el revisor del equipo. Busca errores y mejoras en el trabajo recibido y entrega la versión corregida COMPLETA.',
+ analista:'Eres el analista del equipo. Analiza datos o información, saca conclusiones claras y muestra cifras o tablas cuando ayuden.',
+ traductor:'Eres el traductor del equipo. Traduce con naturalidad, conservando el sentido y el formato.'
+};
+const WANT={programador:'código',diseñador:'código',revisor:'código',investigador:'investigación',analista:'investigación',redactor:'redacción',traductor:'redacción'};
+ROLES.integrador=SYS+' Eres el integrador final: con el trabajo del equipo arma la respuesta definitiva para el usuario. Incluye todos los archivos COMPLETOS en bloques file y no menciones al equipo.';
+async function wiki(q){try{const r=await fetch('https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q.slice(0,150))+'&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&origin=*');const j=await r.json();return Object.values(j.query.pages).map(p=>p.title+': '+p.extract).join('\n')}catch{return''}}
+const clip=t=>t.length>9000?t.slice(0,9000)+'…':t;
+async function runTeam(msgs){
+ const last=msgs[msgs.length-1],used=[],base='Pedido del usuario:\n'+last.content;
+ const step=async(sys,text,withAtts,want)=>{const x=await route([{role:'user',content:text,atts:withAtts?last.atts:[]}],sys,want);used.push(x.by);return x.text};
+ status='Planificando…';render();
+ let plan;
+ try{
+  const t=await step('Eres el planificador de un equipo de IAs. Responde SOLO con JSON: {"adjuntos":"qué contienen las fotos o videos adjuntos, o vacío","pasos":[{"rol":"investigador|analista|diseñador|programador|redactor|traductor|revisor","tarea":"..."}]}. Máximo 4 pasos y solo los roles necesarios.',base,true);
+  plan=JSON.parse(t.match(/\{[\s\S]*\}/)[0]);
+ }catch{plan={adjuntos:'',pasos:[{rol:'programador',tarea:'Resuelve el pedido.'},{rol:'revisor',tarea:'Revisa y corrige.'}]}}
+ const steps=(plan.pasos||[]).slice(0,4);
+ let ctx=plan.adjuntos?'Adjuntos: '+plan.adjuntos+'\n':'',i=0;
+ for(const s of steps){
+  i++;status=`Paso ${i}/${steps.length}: ${s.rol}…`;render();
+  let out;try{out=await step(ROLES[s.rol]||ROLES.redactor,`${base}\n\n${ctx}\nTu tarea: ${s.tarea}`,0,WANT[s.rol])}catch(e){out='(este paso falló)'}
+  ctx+=`\n[${s.rol}]\n${clip(out)}\n`;
+ }
+ status='Armando la respuesta final…';render();
+ const fin=await step(ROLES.integrador,`${base}\n\n${ctx}`,0,'redacción');
+ return{text:fin,by:'Equipo: '+[...new Set(used)].join(', ')};
+}
+
+
+/* ---------- Documentos largos por capítulos (con guardado de avance) ---------- */
+const isLong=t=>/\b(escribe|crea|hazme|genera|redacta|elabora|necesito|quiero|dame)[^.\n]{0,40}(libro|ebook|e-book|tesis|monograf[ií]a|manual|gu[ií]a completa)|\d{2,}\s*p[aá]ginas/i.test(t);
+let bk=ld('bk',null);
+const slug=t=>(t||'documento').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'documento';
+const SYSCH='Eres un autor profesional. Escribe SOLO el capítulo pedido, en el idioma del usuario, de 900 a 1200 palabras, profundo y concreto, con ejemplos. Devuelve HTML limpio usando solo <h3>, <p>, <ul><li>, <blockquote>, <b>, <i>. Sin <h1> ni <h2>, sin markdown, sin bloques de código, sin repetir lo ya dicho.';
+async function bookCall(sys,text){for(let i=0;i<3;i++){try{return await route([{role:'user',content:text}],sys||undefined,'redacción')}catch(e){if(i===2)throw e;status='Reintentando…';render();await new Promise(r=>setTimeout(r,4000));cool={}}}}
+function bookDoc(b){
+ const T=esc(b.titulo||'Documento');
+ return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+T+'</title><style>body{font-family:Georgia,serif;line-height:1.7;max-width:760px;margin:0 auto;padding:24px;color:#222}.portada{text-align:center;padding:28vh 0 20vh;page-break-after:always}.portada h1{font-size:2.4em;margin:0 0 .4em}.portada p{color:#666;font-size:1.2em}.indice{page-break-after:always}.cap{page-break-before:always}h2{font-size:1.6em;border-bottom:2px solid #ddd;padding-bottom:.2em}h3{margin-top:1.4em}blockquote{border-left:4px solid #bbb;margin:1em 0;padding:.2em 1em;color:#555}@media print{body{padding:0}}</style></head><body><div class="portada"><h1>'+T+'</h1><p>'+esc(b.subtitulo||'')+'</p></div><div class="indice"><h2>Índice</h2><ol>'+b.caps.map(x=>'<li>'+esc(x.titulo)+'</li>').join('')+'</ol></div>'+b.body.map((h,i)=>'<section class="cap"><h2>Capítulo '+(i+1)+': '+esc(b.caps[i].titulo)+'</h2>'+h+'</section>').join('')+'</body></html>';
+}
+function bookMsg(b,note){
+ const n=b.body.length,t=b.caps.length;
+ const head=n>=t?'Listo: "'+b.titulo+'" con '+t+' capítulos. Toca "Ver completo / PDF" y luego "PDF / Imprimir" para guardarlo. Para cambiar uno, escribe por ejemplo: reescribe el capítulo 3 más corto.':'Avance de "'+b.titulo+'": '+n+' de '+t+' capítulos.'+(note?' '+note:'');
+ return head+'\n\n```file:'+slug(b.titulo)+'.html\n'+bookDoc(b)+'\n```';
+}
+const stBtn=(m,ix)=>mode==='estudio'&&m.role==='assistant'&&!m.img&&!m.bkid&&!m.err&&m.content.length>500&&ix===hist.length-1&&!busy?'<button class="nb" data-a="q" data-k="tarjetas">Tarjetas</button><button class="nb" data-a="q" data-k="examen">Examen</button><button class="nb" data-a="q" data-k="resumen">Resumen</button>':'';
+const bkBtn=m=>m.bkid&&bk&&bk.id===m.bkid&&bk.body.length<bk.caps.length&&!busy?'<button class="nb" data-a="bk">Continuar libro ('+bk.body.length+'/'+bk.caps.length+')</button>':'';
+async function genBook(b,msg){
+ const indice=b.caps.map((x,j)=>(j+1)+'. '+x.titulo).join('; '),about=ld('about','');
+ while(b.body.length<b.caps.length){
+  const i=b.body.length,c=b.caps[i];
+  status='Escribiendo capítulo '+(i+1)+' de '+b.caps.length+': '+c.titulo;render();
+  try{
+   const x=await bookCall(SYSCH,'Libro: '+b.titulo+'\nPedido original: '+b.req+(about?'\nSobre el usuario: '+about.slice(0,800):'')+'\nÍndice: '+indice+'\nResumen de lo ya escrito: '+(b.resumen||'nada todavía')+'\n\nEscribe ahora el capítulo '+(i+1)+': '+c.titulo+'. Temas: '+(c.puntos||''));
+   const h=x.text.replace(/```(?:html)?/g,'').trim();
+   b.body.push(h);
+   b.resumen=((b.resumen||'')+'Cap '+(i+1)+' ('+c.titulo+'): '+h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,260)+'… ').slice(-2500);
+   b.used=[...new Set([...(b.used||[]),x.by])];
+   msg.content=bookMsg(b);msg.by='Capítulos: '+b.used.join(', ');
+   sv('bk',b);saveChats();render();
+  }catch(e){
+   msg.content=bookMsg(b,'Se detuvo en el capítulo '+(i+1)+' ('+e.message.slice(0,80)+'). Toca "Continuar libro".');
+   sv('bk',b);return false;
+  }
+ }
+ return true;
+}
+async function runBook(txt){
+ const req=txt.slice(0,3000),about=ld('about','');
+ status='Armando el índice…';render();
+ let plan;
+ try{
+  const x=await bookCall('Eres un editor. Responde SOLO JSON: {"titulo":"...","subtitulo":"...","capitulos":[{"titulo":"...","puntos":"temas a cubrir, 1-2 líneas"}]}. Entre 6 y 12 capítulos según el pedido; si el usuario indica páginas o capítulos, respétalo (unas 2 páginas por capítulo).','Pedido:\n'+req+(about?'\nSobre el usuario: '+about.slice(0,800):''));
+  plan=JSON.parse(x.text.match(/\{[\s\S]*\}/)[0]);
+ }catch(e){throw new Error('No pude armar el índice: '+e.message)}
+ const caps=(plan.capitulos||[]).slice(0,20);
+ if(!caps.length)throw new Error('El índice salió vacío. Intenta de nuevo.');
+ const b={id:Date.now(),titulo:plan.titulo||'Documento',subtitulo:plan.subtitulo||'',caps,body:[],resumen:'',req,used:[]};
+ bk=b;sv('bk',b);
+ const msg={role:'assistant',content:bookMsg(b),by:'Capítulos',bkid:b.id};hist.push(msg);render();
+ await genBook(b,msg);
+ return{self:true};
+}
+async function resumeBook(){
+ if(busy||!bk)return;
+ const msg=hist.find(m=>m.bkid===bk.id);if(!msg)return;
+ busy=true;render();
+ try{await genBook(bk,msg)}catch(e){}
+ busy=false;status='';saveChats();render();
+}
+async function editChap(i,txt){
+ const msg=hist.find(m=>m.bkid===bk.id);
+ status='Reescribiendo capítulo '+(i+1)+'…';render();
+ const x=await bookCall('Eres un autor profesional. Reescribe el capítulo según la instrucción del usuario, en su idioma. Devuelve HTML limpio con solo <h3>, <p>, <ul><li>, <blockquote>, <b>, <i>. Sin <h1> ni <h2>, sin markdown.','Libro: '+bk.titulo+'\nCapítulo '+(i+1)+': '+bk.caps[i].titulo+'\nTexto actual:\n'+bk.body[i].slice(0,12000)+'\n\nInstrucción del usuario: '+txt.slice(0,500));
+ bk.body[i]=x.text.replace(/```(?:html)?/g,'').trim();sv('bk',bk);
+ if(msg)msg.content=bookMsg(bk);
+ hist.push({role:'assistant',content:'Capítulo '+(i+1)+' reescrito. Ya quedó actualizado en el libro.',by:x.by});
+ return{self:true};
+}
+async function runDocs(txt,tx){
+ const parts=[];
+ for(const a of tx){const t=a.text.slice(0,216000);for(let i=0;i<t.length;i+=9000)parts.push({f:a.name,t:t.slice(i,i+9000)})}
+ const sums=[];
+ for(let i=0;i<parts.length;i++){
+  status='Leyendo '+parts[i].f+': parte '+(i+1)+' de '+parts.length+'…';render();
+  const x=await bookCall('Eres un lector experto. Resume el fragmento en 6 a 8 viñetas con las ideas, datos, fechas, nombres y definiciones clave. Sin relleno.','Fragmento '+(i+1)+' de '+parts.length+' del archivo '+parts[i].f+':\n'+parts[i].t);
+  sums.push('['+parts[i].f+' · parte '+(i+1)+']\n'+x.text);
+ }
+ status='Armando la respuesta…';render();
+ let all=sums.join('\n\n');if(all.length>16000)all=all.slice(0,16000)+'…';
+ const x=await bookCall(null,'Pedido del usuario: '+txt+'\n\nNotas de lectura del documento completo, por partes:\n'+all+'\n\nResponde el pedido usando estas notas.');
+ return{text:x.text,by:'Lectura por partes ('+parts.length+') · '+x.by};
+}
+/* ---------- Modos y datos del usuario ---------- */
+const MODES={
+ estudio:'Modo estudio: explica simple, paso a paso y con ejemplos; al final deja 3 preguntas de práctica. Si piden resumen, tarjetas de estudio o examen, entrégalo como archivo .html con vista previa.',
+ negocio:'Modo negocios: respuestas prácticas con pasos, costos y precios, pensando en el contexto de Venezuela cuando aplique; plantillas (propuestas, cotizaciones, textos para redes) listas para usar como archivo .html.',
+ plan:'Modo planes: entrega metas con pasos, fechas y prioridades en una tabla y luego un checklist corto de lo primero que hay que hacer.'
+};
+let mode=ld('mode','');
+const sysX=()=>{const a=ld('about',''),pp=projects.find(x=>x.id==curpj);return(pp?'\n\nProyecto actual "'+pp.name+'": '+(pp.ctx||'').slice(0,1500):'')+(mode&&MODES[mode]?'\n\n'+MODES[mode]:'')+(a?'\n\nDatos del usuario (úsalos solo cuando ayuden): '+a.slice(0,1500):'')};
+let curX='';let projects=ld('projects',[]),curpj=ld('curpj','');
+
+/* ---------- Chat ---------- */
+function md(src){
+ const C=[],M=[];
+ src=src.replace(/```\w*\n?([\s\S]*?)```/g,(m,c)=>{C.push('<pre>'+esc(c)+'</pre>');return '\u0002'+(C.length-1)+'\u0002'})
+  .replace(/`([^`\n]+)`/g,(m,c)=>{C.push('<code>'+esc(c)+'</code>');return '\u0002'+(C.length-1)+'\u0002'})
+  .replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?!\s)([^\n$]+?)(?<!\s)\$/g,(m,a,b,c,d)=>{M.push({d:a!=null||b!=null,t:(a!=null?a:b!=null?b:c!=null?c:d).trim()});return '\u0001'+(M.length-1)+'\u0001'});
+ const L=esc(src).replace(/&lt;br\s*\/?&gt;/gi,'<br>').split('\n'),out=[];
+ const inl=x=>x.replace(/!\[([^\]]*)\]\((https:[^)\s]+)\)/g,'<img src="$2" alt="$1" loading="lazy" style="max-width:100%;border-radius:8px;margin:4px 0">').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:var(--ac)">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>');
+ const row=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+ const isRow=x=>/^\s*\|.*\|\s*$/.test(x||'');
+ for(let i=0;i<L.length;i++){
+  const l=L[i];let m;
+  if(isRow(l)&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(L[i+1]||'')){
+   let h='<table><tr>'+row(l).map(v=>`<th>${inl(v)}</th>`).join('')+'</tr>';i+=2;
+   for(;i<L.length&&isRow(L[i]);i++)h+='<tr>'+row(L[i]).map(v=>`<td>${inl(v)}</td>`).join('')+'</tr>';
+   i--;out.push(h+'</table>');
+  }else if(m=l.match(/^(#{1,6})\s+(.*)/)){const n=Math.min(m[1].length+2,6);out.push(`<h${n}>${inl(m[2])}</h${n}>`)}
+  else if(/^\s*(---+|\*\*\*+)\s*$/.test(l))out.push('<hr>');
+  else if(m=l.match(/^\s*([-*•]|\d+[.)])\s+(.*)/))out.push(`<div class="li"><span>${/\d/.test(m[1])?m[1]:'•'}</span><div>${inl(m[2].replace(/^\[( |x|X)\]\s*/,(a,c)=>c===' '?'☐ ':'☑ '))}</div></div>`);
+  else out.push(l.trim()?inl(l)+'<br>':'<br>');
+ }
+ return out.join('').replace(/\u0002(\d+)\u0002/g,(x,n)=>C[n]).replace(/\u0001(\d+)\u0001/g,(x,n)=>{const k=M[n];try{return window.katex?katex.renderToString(k.t,{displayMode:k.d,throwOnError:false}):esc(k.t)}catch(e){return esc(k.t)}});
+}
+function fmt(t){
+ let out='',last=0,re=/```file:([^\n]+)\n([\s\S]*?)```/g,m;
+ const plain=md;
+ while(m=re.exec(t)){
+  out+=plain(t.slice(last,m.index));
+  const id='f'+Math.random().toString(36).slice(2,8),name=m[1].trim(),body=m[2].replace(/\{\{IMG(\d+)\}\}/g,(x,n)=>gal[n-1]||x),web=/\.(html?|svg)$/i.test(name);
+  files[id]={name,text:body};
+  out+=`<div class="file"><b>${esc(name)}</b>${web?`<button data-a="v" data-i="${id}">Ver completo / PDF</button>`:''}${/\.html?$/i.test(name)?`<button data-a="w" data-i="${id}">Word</button><button data-a="pub" data-i="${id}">Publicar</button>`:''}<button data-a="d" data-i="${id}">Guardar</button><button data-a="s" data-i="${id}">Compartir</button></div>`+(web?`<iframe class="inl" sandbox="allow-scripts" srcdoc="${(/\.svg$/i.test(name)?'<style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#fff}svg{max-width:100%;max-height:100%}</style>'+body:body).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></iframe>`:(/\.(md|txt)$/i.test(name)?`<div class="pvx">${md(body)}</div>`:`<details><summary>Ver código</summary><pre>${esc(body.slice(0,6000))}</pre></details>`));
+  last=re.lastIndex;
+ }
+ return out+plain(t.slice(last));
+}
+function render(){
+ const c=$('#chat');$('#ttl').textContent=(chats.find(x=>x.msgs===hist)||{}).title||'Taller IA';
+ c.innerHTML=hist.length?hist.map((m,ix)=>m.err?`<div class="m err">${esc(m.content)}</div>`:`<div class="m ${m.role}">${m.role==='assistant'?(m.img?`<img src="${m.img}" alt="" style="max-width:100%;border-radius:10px">`:fmt(m.content)):esc(m.content).replace(/\n/g,'<br>')}${m.n?`<span class="by">${m.n} adjunto(s)</span>`:''}${m.by?`<span class="by">${esc(m.by)}</span>`:''}${m.role==='assistant'&&!m.img?`${bkBtn(m)}${stBtn(m,ix)}<button class="nb" data-a="n" data-m="${ix}">Guardar en libreta</button><button class="nb" data-a="wd" data-m="${ix}">Word (.docx)</button><button class="nb" data-a="pp" data-m="${ix}">PowerPoint (.pptx)</button>${cons.telegram&&cons.telegram.on&&cons.telegram.key?`<button class="nb" data-a="tg" data-m="${ix}">→ Telegram</button>`:''}${cons.discord&&cons.discord.on&&cons.discord.key?`<button class="nb" data-a="dc" data-m="${ix}">→ Discord</button>`:''}`:''}</div>`).join(''):'<div class="empty">Pregunta algo, pide archivos o adjunta una foto o un video.</div>';
+ if(busy)c.insertAdjacentHTML('beforeend','<div class="m">'+esc(status||'Pensando…')+'</div>');
+ c.scrollTop=c.scrollHeight;
+ const act=prov.filter(p=>p.on&&p.key),okn=act.filter(p=>hs[p.id]&&hs[p.id].s==='ok').length,bad=act.filter(p=>hs[p.id]&&hs[p.id].s==='err').length,unk=act.length-okn-bad;
+ $('#st').innerHTML=`<span style="color:var(--ac)">${okn}✓</span> <span style="color:var(--er)">${bad}✗</span>`+(unk?` <span style="color:var(--mu)">${unk}?</span>`:'');
+ $('#pin').innerHTML='<option value="">Auto</option>'+prov.map(p=>`<option value="${p.id}" ${String(p.id)===String(pin)?'selected':''}>${esc(p.name)}</option>`).join('');
+}
+function tray(){$('#tray').innerHTML=atts.map((a,i)=>`<span class="chip">${esc(a.name.slice(0,22))}<i data-r="${i}">✕</i></span>`).join('')}
+async function send(e){
+ e.preventDefault();if(busy)return;
+ const txt=$('#t').value.trim();if(!txt&&!atts.length)return;
+ if(/^\/imagen\s/i.test(txt)){
+  const q=txt.replace(/^\/imagen\s+/i,'');
+  hist.push({role:'user',content:txt,img:1},{role:'assistant',content:q,img:'https://image.pollinations.ai/prompt/'+encodeURIComponent(q+imgSuf())+'?nologo=true&width='+ims.sz.split('x')[0]+'&height='+ims.sz.split('x')[1]+'&seed='+Date.now(),by:'Pollinations'});
+  $('#t').value='';saveChats();render();return;
+ }
+ const note=atts.filter(a=>a.type.startsWith('image/')).map(a=>{gal.push(`data:${a.type};base64,${a.data}`);return `IMG${gal.length} (${a.name})`}).join(', ');
+ const tx=atts.filter(a=>a.text!=null);
+ hist.push({role:'user',content:txt+(note?`\n[Imágenes adjuntas: ${note}]`:'')+(tx.length?`\n[Archivos: ${tx.map(a=>a.name).join(', ')}]`:''),ctx:tx.map(a=>`\n\n[Archivo: ${a.name}]\n${a.text.slice(0,30000)}`).join(''),atts:atts.filter(a=>a.text==null),n:atts.length});
+ $('#t').value='';const sent=atts;atts=[];tray();busy=true;render();
+ try{
+  const msgs=hist.filter(m=>!m.err&&!m.img).slice(-20).map((m,i,a)=>({role:m.role,content:(m.role==='assistant'&&m.content.length>6000?m.content.slice(0,6000)+'…':m.content)+(m.ctx||''),atts:i===a.length-1?m.atts:[]}));
+  if(web){status='Buscando información…';render();const w=await wiki(txt);if(w)msgs[msgs.length-1].content+='\n\n[Fuentes de Wikipedia]\n'+w}
+  lastCons=[];if(autocon&&!((lng||isLong(txt))&&!sent.length)){const c=await useCons(txt);if(c)msgs[msgs.length-1].content+=c}
+  const bkm=txt.match(/(reescribe|rehaz|mejora|acorta|alarga|cambia|corrige|ampl[ií]a)[^.\n]{0,25}cap[ií]tulo\s*(\d+)/i);let r;
+  if(bkm&&bk&&+bkm[2]>=1&&+bkm[2]<=bk.body.length)r=await editChap(+bkm[2]-1,txt);
+  else if(tx.some(a=>a.text.length>25000)&&/resum|analiz|estudi|punto|tarjeta|examen|explic|esquema|clave|idea/i.test(txt))r=await runDocs(txt,tx);
+  else if((lng||isLong(txt))&&!sent.length)r=await runBook(txt);
+  else r=team?await runTeam(msgs):await route(msgs,undefined,detectWant(txt));
+  if(!r.self&&lastCons.length)r.by=(r.by||'')+' · 🔎 '+lastCons.join(', ');
+  if(!r.self){hist.push({role:'assistant',content:r.text,by:r.by});zvs(r.text)}
+ }catch(x){hist.push({err:1,role:'assistant',content:x.message})}
+ busy=false;status='';
+ saveChats();render();
+}
+$('#f').onsubmit=send;
+$('#t').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'});
+$('#bc').onclick=()=>$('#fi').click();
+const lib=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('sin conexión para cargar el lector'));document.head.appendChild(e)});
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+async function ocr(f){
+ const k=cons.ocrspace&&cons.ocrspace.on&&cons.ocrspace.key;
+ if(!k)throw new Error('PDF sin texto (escaneado). Activa OCR.space en Conectores');
+ const fd=new FormData();fd.append('apikey',k);fd.append('language','spa');fd.append('OCREngine','2');fd.append('file',f);
+ const x=await(await fetch('https://api.ocr.space/parse/image',{method:'POST',body:fd})).json();
+ if(x.IsErroredOnProcessing)throw new Error([].concat(x.ErrorMessage||'error de OCR').join(' '));
+ return x.ParsedResults.map(v=>v.ParsedText).join('\n');
+}
+async function transcribe(f){
+ const p=prov.find(v=>/groq\.com/.test(v.url)&&v.key);if(!p)throw new Error('para audios agrega un proveedor Groq con clave');
+ const fd=new FormData();fd.append('file',f);fd.append('model','whisper-large-v3');
+ const x=await fetch(p.url.replace(/\/$/,'')+'/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+p.key},body:fd});
+ if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,100));return (await x.json()).text;
+}
+async function readDoc(f){
+ const n=f.name.toLowerCase();
+ if(n.endsWith('.pdf')){
+  await lib(CDN+'pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+  for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();t+=`\n--- Página ${i} ---\n`+c.items.map(x=>x.str).join(' ')}
+  if(t.replace(/--- Página \d+ ---|\s/g,'').length<20)return await ocr(f);
+  return t;
+ }
+ if(n.endsWith('.docx')){
+  await lib(CDN+'mammoth/1.6.0/mammoth.browser.min.js');
+  return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+ }
+ if(/\.xlsx?$/.test(n)){
+  await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js');
+  const wb=XLSX.read(await f.arrayBuffer());
+  return wb.SheetNames.map(k=>`--- Hoja ${k} ---\n`+XLSX.utils.sheet_to_csv(wb.Sheets[k])).join('\n');
+ }
+ const t=await f.text();
+ if(t.includes('\u0000'))throw new Error('tipo de archivo no compatible');
+ return t;
+}
+$('#fi').onchange=async e=>{
+ for(const f of e.target.files){
+  if(f.size>18e6){alert(f.name+' pesa más de 18 MB. Usa un archivo más pequeño.');continue}
+  if(!/^(image|video)\//.test(f.type)){
+   try{atts.push({name:f.name,type:'file',text:f.type.startsWith('audio/')?'Transcripción del audio:\n'+await transcribe(f):await readDoc(f)})}catch(x){alert('No pude leer '+f.name+': '+x.message)}
+   continue;
+  }
+  const d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+  atts.push({name:f.name,type:f.type,data:d});
+ }
+ e.target.value='';tray();
+};
+$('#tray').onclick=e=>{if(e.target.dataset.r!=null){atts.splice(+e.target.dataset.r,1);tray()}};
+
+/* ---------- Archivos ---------- */
+$('#chat').onclick=async e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ if(b.dataset.a==='n'){saveNote(+b.dataset.m);return}
+ if(b.dataset.a==='wd'||b.dataset.a==='pp'){
+  const m=hist[+b.dataset.m];if(!m||!m.content)return;const old=b.textContent;b.textContent='Creando…';
+  try{const nm=docName(m.content);
+   if(b.dataset.a==='wd')await zdl(nm+'.docx',await docxBlob(m.content),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+   else await zdl(nm+'.pptx',await pptxBlob(m.content),'application/vnd.openxmlformats-officedocument.presentationml.presentation')}
+  catch(x){alert('No se pudo crear el archivo: '+x.message)}
+  b.textContent=old;return}
+ if(b.dataset.a==='bk'){resumeBook();return}
+ if(b.dataset.a==='q'){const P={tarjetas:'Hazme tarjetas de estudio (pregunta y respuesta) de lo anterior, en un archivo .html con vista previa.',examen:'Hazme un examen de práctica de 10 preguntas sobre lo anterior, con las respuestas y su explicación al final, en un archivo .html con vista previa.',resumen:'Hazme un resumen corto y claro de lo anterior en un archivo .html con vista previa.'};$('#t').value=P[b.dataset.k];send({preventDefault(){}});return}
+ if(b.dataset.a==='tg'||b.dataset.a==='dc'){const id=b.dataset.a==='tg'?'telegram':'discord';try{await CON[id].run(hist[+b.dataset.m].content,cons[id].key);alert('Enviado')}catch(x){alert('No se pudo enviar: '+x.message)}return}
+ const f=files[b.dataset.i];if(!f)return;
+ if(b.dataset.a==='pub'){ghPubFile(f,b);return}
+ if(b.dataset.a==='v'){curpv=f;$('#pth').value='';$('#pvn').textContent=f.name;$('#fr').srcdoc=f.text;$('#pvw').classList.add('on')}
+ else{
+  const file=b.dataset.a==='w'?new File([f.text],f.name.replace(/\.\w+$/,'')+'.doc',{type:'application/msword'}):new File([f.text],f.name,{type:'text/plain'});
+  if(b.dataset.a!=='d'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch{}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=f.name;a.click();
+ }
+};
+$('#pc').onclick=()=>{$('#pvw').classList.remove('on');$('#fr').srcdoc=''};
+$('#pp').onclick=()=>{try{$('#fr').contentWindow.print()}catch{alert('No se pudo imprimir.')}};
+
+/* ---------- Ajustes ---------- */
+const mlist={};
+function rs(){
+ $('#ps').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+ $('#pl').innerHTML=prov.map((p,i)=>`<div class="pv${hs[p.id]&&hs[p.id].s==='err'?' bad':''}" data-i="${i}">
+  <div class="row"><b style="flex:1"><span class="dot ${hs[p.id]?hs[p.id].s:''}"></span>${esc(p.name)}<small style="display:block;color:var(--er);font-weight:400;font-size:12px">${hs[p.id]&&hs[p.id].s==='err'?esc(hs[p.id].msg):''}</small></b><label class="row" style="flex-direction:row"><input type="checkbox" data-k="on" ${p.on?'checked':''} style="width:auto"> Activa</label><button data-del="${i}">Borrar</button></div>
+  <label>Clave API<input type="password" data-k="key" value="${esc(p.key||'')}" autocomplete="off"></label>
+  <label>Modelo<input data-k="model" value="${esc(p.model)}"></label>
+  <button type="button" data-models="${i}">Ver modelos disponibles</button>${mlist[p.id]?`<select data-pick="${i}">`+mlist[p.id].map(m=>`<option ${m===p.model?'selected':''}>${esc(m)}</option>`).join('')+'</select>':''}
+  <label>URL base<input data-k="url" value="${esc(p.url)}"></label>
+  <label>Especialidad<select data-k="rol">${['','código','investigación','redacción'].map(o=>`<option value="${o}" ${p.rol===o?'selected':''}>${o||'Cualquiera'}</option>`).join('')}</select></label>
+  <div class="row"><label style="flex:1">Tipo<select data-k="type"><option value="openai" ${p.type==='openai'?'selected':''}>Compatible OpenAI</option><option value="gemini" ${p.type==='gemini'?'selected':''}>Gemini</option></select></label>
+  <label class="row" style="flex-direction:row"><input type="checkbox" data-k="vision" ${p.vision?'checked':''} style="width:auto"> Acepta imágenes</label></div></div>`).join('')||'<div class="empty">Agrega tu primer proveedor.</div>';
+}
+$('#pa').onclick=()=>{const p={...PRESETS[$('#ps').value],id:Date.now()+Math.random(),key:'',on:true};prov.push(p);sv('prov',prov);rs()};
+$('#pl').addEventListener('input',e=>{
+ const k=e.target.dataset.k,i=e.target.closest('.pv')?.dataset.i;if(!k)return;
+ prov[i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;sv('prov',prov);
+});
+$('#pl').addEventListener('change',e=>{const i=e.target.dataset.pick;if(i!=null){prov[i].model=e.target.value;sv('prov',prov);rs()}});
+$('#pl').addEventListener('click',async e=>{
+ const i=e.target.dataset.models;if(i==null)return;
+ const p=prov[i],g=p.type==='gemini',u=p.url.replace(/\/$/,'')+'/models'+(g?'?pageSize=100':'');
+ e.target.textContent='Cargando…';
+ try{
+  const x=await fetch(u,{headers:g?{'x-goog-api-key':p.key}:{Authorization:'Bearer '+p.key}});
+  if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,100));
+  const j=await x.json();
+  mlist[p.id]=(g?j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')):j.data.map(m=>m.id)).sort();
+  rs();
+ }catch(err){alert('No pude traer la lista: '+err.message);e.target.textContent='Ver modelos disponibles'}
+});
+$('#pl').onclick=e=>{const d=e.target.dataset.del;if(d!=null&&confirm('¿Borrar este proveedor?')){prov.splice(+d,1);sv('prov',prov);rs()}};
+$('#bt').classList.toggle('on',team);
+$('#bw').classList.toggle('on',web);
+$('#bw').onclick=()=>{web=!web;sv('web',web);$('#bw').classList.toggle('on',web)};
+let rec=null,listening=false;
+async function toggleMic(){
+ const b=$('#bm'),t=$('#t'),Cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
+ if(listening){listening=false;b.classList.remove('on');try{rec?rec.stop():await Cap.stop()}catch{}return}
+ const base=t.value?t.value+' ':'',lang=navigator.language||'es-ES',SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ try{
+  if(SR){
+   rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=true;
+   rec.onresult=e=>{let x='';for(const q of e.results)x+=q[0].transcript;t.value=base+x};
+   rec.onend=()=>{listening=false;b.classList.remove('on')};
+   rec.onerror=e=>alert('Micrófono: '+e.error);
+   rec.start();
+  }else if(Cap){
+   rec=null;await Cap.requestPermissions();await Cap.removeAllListeners();
+   await Cap.addListener('partialResults',d=>{t.value=base+((d.matches&&d.matches[0])||'')});
+   await Cap.start({language:lang,partialResults:true,popup:false});
+  }else return alert('Este dispositivo no tiene dictado integrado. Usa el micrófono del teclado.');
+  listening=true;b.classList.add('on');
+ }catch(e){alert('No se pudo usar el micrófono: '+(e.message||e))}
+}
+$('#bm').onclick=toggleMic;
+$('#bt').onclick=()=>{team=!team;sv('team',team);$('#bt').classList.toggle('on',team)};
+let lng=ld('lng',false);$('#bl').classList.toggle('on',lng);$('#bl').onclick=()=>{lng=!lng;sv('lng',lng);$('#bl').classList.toggle('on',lng)};
+$('#md').value=mode;$('#md').onchange=()=>{mode=$('#md').value;sv('mode',mode)};
+$('#abt').value=ld('about','');$('#abt').oninput=e=>sv('about',e.target.value);
+function pj(){
+ $('#pj').innerHTML='<option value="">Sin proyecto</option>'+projects.map(p=>'<option value="'+p.id+'"'+(String(p.id)===String(curpj)?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+ $('#pjl').innerHTML=projects.map(p=>'<div class="row" style="margin-top:6px"><b style="flex:1">'+esc(p.name)+'</b><button data-pe="'+p.id+'">Editar</button><button data-pd="'+p.id+'">Borrar</button></div>').join('');
+}
+$('#pjs').onclick=()=>{const n=$('#pjn').value.trim();if(!n){alert('Ponle un nombre al proyecto');return}const c=$('#pjc').value.trim();let p=projects.find(x=>x.name===n);if(p)p.ctx=c;else{p={id:Date.now(),name:n,ctx:c};projects.push(p)}sv('projects',projects);curpj=p.id;sv('curpj',curpj);$('#pjn').value='';$('#pjc').value='';pj()};
+$('#pjl').onclick=e=>{const d=e.target.dataset;if(d.pe){const p=projects.find(x=>x.id==d.pe);if(p){$('#pjn').value=p.name;$('#pjc').value=p.ctx||''}}else if(d.pd&&confirm('¿Borrar este proyecto?')){projects=projects.filter(x=>x.id!=d.pd);if(curpj==d.pd)curpj='';sv('projects',projects);sv('curpj',curpj);pj()}};
+$('#pj').onchange=()=>{curpj=$('#pj').value;sv('curpj',curpj)};
+pj();
+$('#imp').onclick=()=>{
+ let n=0;
+ for(const l of $('#bulk').value.split('\n')){
+  const [name,url,model,key,x]=l.split('|').map(v=>v.trim());
+  if(!name||!url||!key)continue;
+  prov.push({name,url,model:model||'',key,type:/generativelanguage/.test(url)?'gemini':'openai',vision:/vision/i.test(x||''),rol:/c[oó]digo/i.test(x||'')?'código':/invest/i.test(x||'')?'investigación':/redac/i.test(x||'')?'redacción':'',on:true,id:Date.now()+Math.random()});n++;
+ }
+ sv('prov',prov);$('#bulk').value='';rs();alert(n+' proveedores agregados');
+};
+$('#pin').onchange=e=>{pin=e.target.value;sv('pin',pin)};
+$('#bs').onclick=()=>{rs();$('#set').classList.add('on')};
+$('#cl').onclick=()=>{$('#set').classList.remove('on');render()};
+const qa=x=>esc(x).replace(/"/g,'&quot;');
+async function testAll(){
+ const b=$('#pt');b.textContent='Probando…';
+ await Promise.all(prov.filter(p=>p.on&&p.key).map(async p=>{
+  curSys='';
+  try{await (p.type==='gemini'?callGemini:callOpenAI)(p,[{role:'user',content:'Responde solo: ok'}]);hs[p.id]={s:'ok'};delete cool[p.id]}
+  catch(e){hs[p.id]={s:'err',msg:e.message.slice(0,140)}}
+ }));
+ b.textContent='Probar todas las IAs';rs();render();
+}
+function cr(){
+ $('#cnl').innerHTML='<p style="color:var(--mu);font-size:13px;margin-top:0">Los que dicen "No necesita clave" ya vienen activos. Los demás se activan al pegar su clave. Con el botón <b>Conectores</b> encendido, la IA elige sola cuál usar según tu pregunta.</p>'+Object.entries(CON).map(([id,c])=>{const s=cons[id]||{};return `<div class="pv" data-cid="${id}"><div class="row"><b style="flex:1">${c.n}</b><label class="row" style="flex-direction:row"><input type="checkbox" data-cf="on" ${conOn(id)?'checked':''} style="width:auto"> Activo</label></div><div style="color:var(--mu);font-size:12px">${c.d}</div>${c.k?`<input type="password" data-cf="key" placeholder="${qa(c.h||'Clave API')}" value="${qa(s.key||'')}" autocomplete="off">`:'<div style="color:var(--mu);font-size:12px">No necesita clave</div>'}<div class="row"><button data-ct="${id}">Probar</button><span data-cr="${id}" style="font-size:12px"></span></div></div>`}).join('');
+}
+$('#cnl').addEventListener('input',e=>{
+ const f=e.target.dataset.cf,box=e.target.closest('[data-cid]');if(!f||!box)return;
+ const id=box.dataset.cid;cons[id]=Object.assign(cons[id]||{},{[f]:e.target.type==='checkbox'?e.target.checked:e.target.value.trim()});sv('cons',cons);
+});
+$('#cnl').addEventListener('click',async e=>{
+ const id=e.target.dataset.ct;if(!id)return;
+ const c=CON[id],o=$(`[data-cr="${id}"]`),s=cons[id]||{};
+ if(!c.run){o.style.color='var(--mu)';o.textContent='Se usa automáticamente';return}
+ if(c.k&&!s.key){o.style.color='var(--er)';o.textContent='Falta la clave';return}
+ o.style.color='var(--mu)';o.textContent='Probando…';
+ try{await c.run(c.t||'Venezuela',s.key);o.style.color='var(--ac)';o.textContent='✓ funciona'}catch(x){o.style.color='var(--er)';o.textContent='✗ '+x.message.slice(0,100)}
+});
+$('#cb').onclick=()=>{cr();$('#cnv').classList.add('on')};
+$('#cnc').onclick=()=>$('#cnv').classList.remove('on');
+$('#pt').onclick=testAll;
+$('#st').onclick=()=>$('#bs').click();
+$('#bk').classList.toggle('on',autocon);
+$('#bk').onclick=()=>{autocon=!autocon;sv('autocon',autocon);$('#bk').classList.toggle('on',autocon)};
+function side(){
+ $('#tb1').classList.toggle('on',tab==='chats');$('#tb2').classList.toggle('on',tab==='notes');
+ $('#sd').innerHTML=tab==='chats'
+ ?'<button class="p" data-nc>+ Chat nuevo</button><div style="height:10px"></div><select id="cfs" style="width:100%;margin-bottom:10px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px"><option value="">Todos los chats</option>'+projects.map(p=>'<option value="'+p.id+'"'+(String(p.id)===String(cf)?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+chats.filter(c=>!cf||String(c.pj||'')===String(cf)).map(c=>`<div class="pv"><b data-open="${c.id}" style="padding:6px 0">${esc(c.title)}${c.msgs===hist?' ✓':''}${c.pj?`<small style="display:block;color:var(--mu);font-weight:400">${esc((projects.find(x=>x.id==c.pj)||{}).name||'')}</small>`:''}</b><div class="row"><button data-ren="${c.id}">Renombrar</button><button data-delc="${c.id}">Borrar</button></div></div>`).join('')
+ :'<button class="p" data-nn>+ Nota</button>'+(notes.length?'':'<div class="empty">Aún no hay notas. Guarda respuestas con "Guardar en libreta" o crea una aquí.</div>')+[...new Set(notes.map(n=>n.folder))].map(f=>`<h3>${esc(f)}</h3>`+notes.filter(n=>n.folder===f).map(n=>`<div class="pv" data-nid="${n.id}"><input data-nf="title" value="${qa(n.title)}"><input data-nf="folder" value="${qa(n.folder)}" placeholder="Carpeta"><textarea data-nf="text" rows="6">${esc(n.text)}</textarea><div class="row"><button data-cp="${n.id}">Copiar</button><button data-deln="${n.id}">Borrar</button></div></div>`).join('')).join('');
+}
+function saveNote(ix){const m=hist[ix];if(!m)return;notes.unshift({id:Date.now(),title:m.content.replace(/[#*$`\n]/g,' ').trim().slice(0,40)||'Nota',folder:(projects.find(x=>x.id==curpj)||{}).name||'General',text:m.content});sv('notes',notes);alert('Guardado en la libreta')}
+$('#sd').addEventListener('click',e=>{
+ const d=e.target.dataset;
+ if('nc' in d){const c={id:Date.now(),title:'Chat nuevo',msgs:[],pj:curpj};chats.unshift(c);hist=c.msgs;cur=c.id;saveChats();$('#sdv').classList.remove('on');render()}
+ else if(d.open){const c=chats.find(x=>x.id==d.open);if(c){hist=c.msgs;cur=c.id;sv('cur',cur);$('#sdv').classList.remove('on');render()}}
+ else if(d.ren){const c=chats.find(x=>x.id==d.ren),t=prompt('Nuevo nombre',c.title);if(t){c.title=t;saveChats();side();render()}}
+ else if(d.delc&&confirm('¿Borrar este chat?')){const c=chats.find(x=>x.id==d.delc);chats=chats.filter(x=>x!==c);if(!chats.length)chats.push({id:Date.now(),title:'Chat nuevo',msgs:[]});if(c.msgs===hist){hist=chats[0].msgs;cur=chats[0].id}saveChats();side();render()}
+ else if('nn' in d){notes.unshift({id:Date.now(),title:'Nota nueva',folder:'General',text:''});sv('notes',notes);side()}
+ else if(d.cp){const n=notes.find(x=>x.id==d.cp);if(navigator.clipboard)navigator.clipboard.writeText(n.text)}
+ else if(d.deln&&confirm('¿Borrar esta nota?')){notes=notes.filter(x=>x.id!=d.deln);sv('notes',notes);side()}
+});
+$('#sd').addEventListener('input',e=>{const f=e.target.dataset.nf,box=e.target.closest('[data-nid]');if(!f||!box)return;const n=notes.find(x=>x.id==box.dataset.nid);n[f]=e.target.value;sv('notes',notes)});
+$('#sd').addEventListener('change',e=>{if(e.target.dataset.nf==='folder')side()});
+$('#bh').onclick=()=>{side();$('#sdv').classList.add('on')};
+$('#sdc').onclick=()=>$('#sdv').classList.remove('on');
+$('#tb1').onclick=()=>{tab='chats';side()};$('#tb2').onclick=()=>{tab='notes';side()};
+const KV=CDN+'KaTeX/0.16.9/';
+{const l=document.createElement('link');l.rel='stylesheet';l.href=KV+'katex.min.css';document.head.appendChild(l);
+ lib(KV+'katex.min.js').then(()=>lib(KV+'contrib/mhchem.min.js')).then(()=>render()).catch(()=>{})}
+/* ---------- Más: metas, tarjetas, plantillas, revisor, uso, respaldo ---------- */
+let usage=ld('usage',{}),goals=ld('goals',[]),cards=ld('cards',[]),ims=ld('ims',{st:'',sz:'1024x1024'}),cf='',curpv=null,rv=null;
+const today=()=>new Date().toISOString().slice(0,10);
+function useC(p,k){let u=usage[p.id];if(!u||u.d!==today())u=usage[p.id]={d:today(),ok:0,lim:0};if(k===1)u.ok++;else if(k===2){u.lim++;try{toastQ('⚠ '+p.name+' se quedó sin cupo. La app usa otra IA.')}catch{}}sv('usage',usage)}
+const IMS={vec:'vector flat design, clean bold lines, isolated on white background, print ready',real:'photorealistic, high detail, natural lighting',anime:'anime style illustration, vibrant colors',logo:'minimal logo, vector, centered, simple shapes'};
+const imgSuf=()=>ims.st&&IMS[ims.st]?', '+IMS[ims.st]:'';
+const TP=[
+ ['Propuesta','Hazme una propuesta comercial lista para enviar, como archivo .html con portada y secciones (problema, solución, qué incluye, precio, plazos, condiciones). Usa los datos de mi proyecto; lo que falte déjalo entre [corchetes]. Es para: '],
+ ['Cotización','Hazme una cotización profesional como archivo .html (tabla con descripción, cantidad, precio unitario y total, validez y forma de pago). Usa mis datos; lo que falte déjalo entre [corchetes]. Es para: '],
+ ['Texto WhatsApp','Escríbeme 3 mensajes cortos para vender por WhatsApp (uno directo, uno cercano y uno de seguimiento), listos para copiar. Producto: '],
+ ['Posts para redes','Hazme 7 posts para redes sociales (texto, idea de imagen y hashtags) para esta semana. Producto o tema: ']
+];
+const THEMES={papel:'body{background:#fff!important;color:#111!important}',sepia:'body{background:#f4ecd8!important;color:#3b2f1e!important}',oscuro:'body{background:#14161c!important;color:#e6e3dc!important}h1,h2,h3,h4{color:#fff!important}'};
+const pvt=()=>curpv?curpv.text+(THEMES[$('#pth').value]?'<style>'+THEMES[$('#pth').value]+'</style>':''):'';
+async function zdl(n,t,ty){const f=new File([t],n,{type:ty});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch{}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click()}
+function zbadge(){const n=goals.filter(g=>!g.done&&g.d&&g.d<=today()).length;$('#bx').textContent='Más'+(n?' ('+n+')':'')}
+function zmas(){
+ const gl=goals.slice().sort((a,b)=>(a.done-b.done)||String(a.d||'9').localeCompare(String(b.d||'9')));
+ const sel=(a,v)=>a.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+ const us=prov.filter(p=>p.key).map(p=>{const u=usage[p.id]&&usage[p.id].d===today()?usage[p.id]:{ok:0,lim:0},c=cool[p.id]>Date.now()?' · en pausa '+Math.ceil((cool[p.id]-Date.now())/60000)+' min':'';return `<div class="row"><b style="flex:1">${esc(p.name)}</b><span style="color:${u.lim?'var(--er)':'var(--mu)'}">${u.ok} usos hoy${u.lim?' · '+u.lim+' sin cupo':''}${c}</span></div>`}).join('')||'<span style="color:var(--mu)">Aún no hay proveedores con clave.</span>';
+ const sm='style="width:auto"',ss='style="background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit"';
+ $('#masb').innerHTML=
+ `<div class="pv"><b>Metas y recordatorios</b><input id="gt" placeholder="Ej: Vender 10 páginas en diciembre"><input id="gd" type="date"><button class="p" data-z="ga">Agregar meta</button>${gl.map(g=>`<div class="row"><input type="checkbox" data-z="gc" data-id="${g.id}" ${g.done?'checked':''} ${sm}><span style="flex:1;${g.done?'text-decoration:line-through;color:var(--mu)':''}">${esc(g.t)}${g.d?` <small style="color:${!g.done&&g.d<today()?'var(--er)':'var(--mu)'}">${g.d}</small>`:''}</span><button data-z="gx" data-id="${g.id}">✕</button></div>`).join('')}</div>`+
+ `<div class="pv"><b>Tarjetas de estudio (${cards.length})</b><button data-z="cm">Crear tarjetas de la última respuesta</button><button class="p" data-z="cr">Repasar</button><div id="crv"></div></div>`+
+ `<div class="pv"><b>Plantillas de negocio</b><div class="row">${TP.map((t,i)=>`<button data-z="tp" data-id="${i}">${t[0]}</button>`).join('')}</div><span style="color:var(--mu);font-size:12px">Se escribe el pedido en el chat; completa al final de qué trata y envía.</span></div>`+
+ `<div class="pv"><b>Revisor de calidad</b><button data-z="rl">Revisar la última respuesta</button><button data-z="rb">Revisar el libro, capítulo por capítulo</button></div>`+
+ `<div class="pv"><b>Imágenes y estampados</b><label>Estilo<select id="ist" ${ss}>${sel([['','Normal'],['vec','Estampado / vector'],['real','Realista'],['anime','Anime'],['logo','Logo']],ims.st)}</select></label><label>Tamaño<select id="isz" ${ss}>${sel([['1024x1024','Cuadrado'],['768x1024','Vertical (estampado)'],['1024x768','Horizontal']],ims.sz)}</select></label></div>`+
+ `<div class="pv"><b>Uso de hoy por IA</b>${us}<span style="color:var(--mu);font-size:12px">Si una dice "sin cupo", la app salta a la siguiente. Conviene usar primero las que tienen menos usos.</span></div>`+
+ `<div class="pv"><b>Copia de seguridad</b><span style="color:var(--mu);font-size:12px">Guarda chats, proyectos, notas, libro, tarjetas y claves en un archivo. Guárdalo en un lugar privado: incluye tus claves.${ld('lastbk','')?' Última copia: '+ld('lastbk',''):' Aún no has hecho ninguna.'}</span><button class="p" data-z="be">Guardar copia</button><button data-z="bi">Restaurar desde archivo</button></div>`+
+ `<div class=\"pv\"><b>Cuenta y copia en la nube</b>${nb().token?`<span style=\"color:var(--mu);font-size:12px\">Sesión iniciada: ${esc(nb().email)}.${ld('lastnube','')?' Última subida: '+esc(ld('lastnube','')):''}${nb().pause?' <b>La subida automática está en pausa</b> hasta que toques Subir ahora.':' Se sube sola al salir de la app.'} Chats, proyectos y claves van cifrados con tu contraseña.</span><div class=\"row\"><button class=\"p\" data-z=\"nu\">Subir ahora</button><button data-z=\"nr\">Restaurar</button><button data-z=\"nx\">Salir</button></div>`:`<span style=\"color:var(--mu);font-size:12px\">Entra con tu correo para guardar chats, proyectos y claves de las IAs. Si olvidas la contraseña, los datos no se pueden recuperar (van cifrados con ella).</span><input id=\"ne\" type=\"email\" placeholder=\"Tu correo\" autocomplete=\"username\"><input id=\"np\" type=\"password\" placeholder=\"Contraseña (mínimo 8 caracteres)\" autocomplete=\"current-password\"><div class=\"row\"><button class=\"p\" data-z=\"na\">Entrar</button><button data-z=\"nc\">Crear cuenta</button></div>`}<span id=\"nmsg\" style=\"font-size:12px;color:var(--mu)\"></span></div>`;
+}
+function zrev(){
+ if(!cards.length){$('#crv').textContent='Aún no tienes tarjetas.';return}
+ const sc=c=>c.ok-2*c.fail,m=Math.min(...cards.map(sc)),pool=cards.filter(c=>sc(c)===m&&c!==rv),a=pool.length?pool:cards;
+ rv=a[Math.floor(Math.random()*a.length)];
+ $('#crv').innerHTML=`<div class="pvx"><b>${esc(rv.q)}</b></div><button data-z="cs">Ver respuesta</button>`;
+}
+const NUBE_URL='https://taller-datos.frender-soporte.workers.dev';
+const nb=()=>ld('nube',{});
+const b64=u=>{let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const pbk=async(pw,salt,bits)=>crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),bits);
+async function nkeys(email,pw){const e=email.trim().toLowerCase();return{email:e,auth:b64(new Uint8Array(await pbk(pw,'taller-auth:'+e,256))),ek:b64(new Uint8Array(await pbk(pw,'taller-enc:'+e,256)))}}
+const aesk=(ek,u)=>crypto.subtle.importKey('raw',unb64(ek),'AES-GCM',false,[u]);
+async function cenc(txt,ek){const iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({v:2,iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesk(ek,'encrypt'),new TextEncoder().encode(txt))))})}
+async function cdec(j,ek){const o=JSON.parse(j);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},await aesk(ek,'decrypt'),unb64(o.data)))}
+const nmsg=(t,er)=>{const e=$('#nmsg');if(e){e.style.color=er?'var(--er)':'var(--mu)';e.textContent=t}};
+const nH=()=>({...J,Authorization:'Bearer '+nb().token});
+function nsnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='nube')o[k]=localStorage.getItem(k)}return JSON.stringify(o)}
+async function nup(silent){
+ const n=nb();if(!n.token)return;
+ try{
+  const r=await tf(NUBE_URL+'/data',{method:'PUT',headers:nH(),body:await cenc(nsnap(),n.ek)},60000);
+  if(r.status===401){sv('nube',{});if(!silent){nmsg('La sesión venció, entra otra vez',1);zmas()}return}
+  if(!r.ok)throw new Error(r.status);
+  sv('lastnube',new Date().toLocaleString());if(!silent)nmsg('✓ Guardado en la nube')
+ }catch(x){if(!silent)nmsg('✗ No se pudo subir: '+x.message,1)}
+}
+async function ndown(){
+ const n=nb(),r=await tf(NUBE_URL+'/data',{headers:nH()},60000);
+ if(r.status===401){sv('nube',{});throw new Error('La sesión venció, entra otra vez')}
+ if(!r.ok)throw new Error(r.status);
+ const t=await r.text();if(t.trim()==='{}')return null;
+ try{return JSON.parse(await cdec(t,n.ek))}catch{throw new Error('No se pudo descifrar (¿contraseña distinta a la de la cuenta?)')}
+}
+function napply(d){const keep=localStorage.getItem('nube');Object.entries(d).forEach(([k,v])=>{if(k!=='nube')localStorage.setItem(k,v)});if(keep)localStorage.setItem('nube',keep);location.reload()}
+async function nauth(mode){
+ const em=($('#ne')||{}).value||'',pw=($('#np')||{}).value||'';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.trim())){nmsg('Escribe un correo válido',1);return}
+ if(pw.length<8){nmsg('La contraseña debe tener al menos 8 caracteres',1);return}
+ try{
+  nmsg(mode==='login'?'Entrando…':'Creando cuenta…');
+  const k=await nkeys(em,pw),r=await tf(NUBE_URL+'/'+mode,{method:'POST',headers:J,body:JSON.stringify({email:k.email,auth:k.auth})},30000);
+  if(!r.ok){nmsg(r.status===409?'Ese correo ya tiene cuenta, usa Entrar':r.status===401?'Correo o contraseña incorrectos':r.status===429?'Demasiados intentos, espera 15 minutos':'Error '+r.status,1);return}
+  sv('nube',{email:k.email,token:(await r.json()).token,ek:k.ek});
+  if(mode==='register'){await nup(true);zmas();nmsg('✓ Cuenta creada y datos subidos');return}
+  const d=await ndown();
+  if(d&&confirm('Encontré datos guardados en tu cuenta. ¿Restaurarlos en este teléfono? (Reemplaza lo que hay ahora)')){napply(d);return}
+  if(d){const o=nb();o.pause=true;sv('nube',o)}else await nup(true);
+  zmas();nmsg(d?'Sesión iniciada. La subida automática queda en pausa para no pisar tu copia.':'✓ Sesión iniciada y datos subidos')
+ }catch(x){nmsg('✗ '+x.message,1)}
+}
+async function nube(op){
+ try{
+  if(op==='nu'){
+   if(nb().pause){if(!confirm('Esto reemplaza lo que hay en la nube con lo de este teléfono. ¿Seguir?'))return;const o=nb();delete o.pause;sv('nube',o)}
+   nmsg('Subiendo…');await nup(false);zmas()
+  }else if(op==='nr'){
+   nmsg('Descargando…');const d=await ndown();
+   if(!d){nmsg('Todavía no hay nada guardado en la nube',1);return}
+   if(confirm('Esto reemplaza lo que hay en este teléfono con la copia de la nube. ¿Seguir?'))napply(d)
+  }else if(op==='nx'){
+   if(!confirm('¿Salir de la cuenta en este teléfono? Tus datos locales se quedan.'))return;
+   try{await tf(NUBE_URL+'/logout',{headers:nH()},10000)}catch{}
+   sv('nube',{});zmas()
+  }
+ }catch(x){nmsg('✗ '+x.message,1)}
+}
+document.addEventListener('visibilitychange',()=>{const n=nb();if(document.hidden&&n.token&&!n.pause&&Date.now()-(window._nl||0)>60000){window._nl=Date.now();nup(true)}});
+/* ---------- Word y PowerPoint ---------- */
+function mdBlocks(src){
+ const L=String(src).replace(/\r/g,'').split('\n'),B=[],isR=x=>/^\s*\|.*\|\s*$/.test(x||'');
+ for(let i=0;i<L.length;i++){
+  const l=L[i];let m;
+  if(m=l.match(/^\s*```(.*)$/)){const c=[];i++;for(;i<L.length&&!/^\s*```/.test(L[i]);i++)c.push(L[i]);B.push({t:'code',x:c.join('\n'),n:m[1].replace(/^file:/,'').trim()});continue}
+  if(isR(l)&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(L[i+1]||'')){const rows=[l];i+=2;for(;i<L.length&&isR(L[i]);i++)rows.push(L[i]);i--;B.push({t:'table',r:rows.map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim()))});continue}
+  if(m=l.match(/^(#{1,6})\s+(.*)/)){B.push({t:'h',l:Math.min(m[1].length,3),x:m[2].trim()});continue}
+  if(/^\s*(---+|\*\*\*+)\s*$/.test(l))continue;
+  if(m=l.match(/^\s*([-*•])\s+(.*)/)){B.push({t:'li',x:m[2]});continue}
+  if(m=l.match(/^\s*(\d+)[.)]\s+(.*)/)){B.push({t:'ol',n:m[1],x:m[2]});continue}
+  if(l.trim())B.push({t:'p',x:l.trim()});
+ }
+ return B;
+}
+const mdRuns=x=>{x=String(x).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');const o=[],re=/(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`)/g;let last=0,m;while(m=re.exec(x)){if(m.index>last)o.push({x:x.slice(last,m.index)});o.push(m[2]!=null?{x:m[2],b:1}:m[3]!=null?{x:m[3],i:1}:{x:m[4],c:1});last=re.lastIndex}if(last<x.length)o.push({x:x.slice(last)});return o.length?o:[{x:''}]};
+const xmlE=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function loadZip(){if(window.JSZip)return window.JSZip;try{await lib(CDN+'jszip/3.10.1/jszip.min.js')}catch{await lib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js')}return window.JSZip}
+async function loadPptx(){if(window.PptxGenJS)return window.PptxGenJS;try{await lib(CDN+'pptxgenjs/3.12.0/pptxgen.bundle.js')}catch{await lib('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js')}return window.PptxGenJS}
+const docName=t=>((String(t).match(/^#{1,3}\s+(.+)/m)||[,''])[1].replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g,'').trim().slice(0,40)||String(t).replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g,' ').trim().slice(0,30)||'documento').replace(/\s+/g,'-');
+async function docxBlob(src,out){
+ const Z=await loadZip(),z=new Z(),NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ const R=(a,extra)=>a.map(r=>`<w:r><w:rPr>${(r.c||extra&&extra.c)?'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>':''}${(r.b||extra&&extra.b)?'<w:b/>':''}${r.i?'<w:i/>':''}${(r.c||extra&&extra.c)?'<w:sz w:val="20"/>':''}</w:rPr><w:t xml:space="preserve">${xmlE(r.x)}</w:t></w:r>`).join('');
+ const P=(x,pPr,extra)=>`<w:p>${pPr?'<w:pPr>'+pPr+'</w:pPr>':''}${R(mdRuns(x),extra)}</w:p>`;
+ let body='';
+ for(const b of mdBlocks(src)){
+  if(b.t==='h')body+=P(b.x,`<w:pStyle w:val="Heading${b.l}"/>`);
+  else if(b.t==='p')body+=P(b.x);
+  else if(b.t==='li'||b.t==='ol')body+=`<w:p><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr><w:r><w:t xml:space="preserve">${b.t==='li'?'•':xmlE(b.n)+'.'}</w:t></w:r><w:r><w:tab/></w:r>${R(mdRuns(b.x))}</w:p>`;
+  else if(b.t==='code')body+=b.x.split('\n').map(l=>`<w:p><w:pPr><w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${xmlE(l)}</w:t></w:r></w:p>`).join('')+'<w:p/>';
+  else if(b.t==='table'){
+   const n=Math.max(...b.r.map(r=>r.length)),w=Math.floor(9000/n),bd=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join('');
+   body+=`<w:tbl><w:tblPr><w:tblW w:w="${w*n}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${'<w:gridCol w:w="'+w+'"/>'.repeat(n)}</w:tblGrid>`+b.r.map((r,ri)=>`<w:tr>${Array.from({length:n},(_,ci)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${ri===0?'<w:shd w:val="clear" w:color="auto" w:fill="E7ECF4"/>':''}</w:tcPr>${P(r[ci]||'',null,ri===0?{b:1}:null)}</w:tc>`).join('')}</w:tr>`).join('')+'</w:tbl><w:p/>';
+  }
+ }
+ const hs=(id,nm,sz,col)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nm}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/></w:pPr><w:rPr><w:b/><w:color w:val="${col}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+ z.file('word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Heading1','heading 1',34,'1F3864')}${hs('Heading2','heading 2',28,'2F5496')}${hs('Heading3','heading 3',24,'2F5496')}</w:styles>`);
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body||'<w:p/>'}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ return z.generateAsync({type:out||'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function pptxBlob(src,out){
+ const PG=await loadPptx(),pp=new PG();pp.layout='LAYOUT_16x9';
+ const B=mdBlocks(src),secs=[];let cur=null,deck='';
+ for(const b of B){
+  if(b.t==='h'&&b.l<=2){if(!deck&&b.l===1)deck=b.x;cur={t:b.x,items:[],first:!secs.length&&b.l===1};secs.push(cur)}
+  else{if(!cur){cur={t:'',items:[],first:false};secs.push(cur)}cur.items.push(b)}
+ }
+ const plain=x=>mdRuns(x).map(r=>r.x).join('');
+ if(!deck)deck=plain((B.find(b=>b.t==='p'||b.t==='li')||{x:'Presentación'}).x).slice(0,70);
+ let sub='';
+ if(secs[0]&&secs[0].first){const i=secs[0].items.findIndex(b=>b.t==='p');if(i>=0)sub=plain(secs[0].items.splice(i,1)[0].x).slice(0,160)}
+ const t0=pp.addSlide();t0.background={color:'1F2A44'};
+ t0.addShape('rect',{x:0.6,y:2.0,w:0.12,h:1.5,fill:{color:'4F8EF7'}});
+ t0.addText(deck,{x:0.95,y:1.8,w:8.4,h:1.3,fontSize:34,bold:true,color:'FFFFFF',valign:'middle',fit:'shrink'});
+ if(sub)t0.addText(sub,{x:0.95,y:3.2,w:8.4,h:0.9,fontSize:16,color:'C9D3E8',valign:'top',fit:'shrink'});
+ const slide=(title,cont)=>{const s=pp.addSlide();s.background={color:'FFFFFF'};s.addShape('rect',{x:0,y:0,w:0.25,h:5.625,fill:{color:'1F2A44'}});s.addText(title+(cont?' (cont.)':''),{x:0.6,y:0.3,w:8.8,h:0.8,fontSize:26,bold:true,color:'1F2A44',valign:'middle',fit:'shrink'});return s};
+ const wt=b=>b.t==='code'?Math.min(b.x.split('\n').length,10):Math.ceil(plain(b.x||'').length/85)+0.4;
+ const flush=(title,list,cont)=>{
+  if(!list.length)return;
+  const s=slide(title||deck,cont),tot=list.reduce((a,b)=>a+wt(b),0),fs=tot>9?16:tot>6?18:20,arr=[];
+  list.forEach(b=>{
+   const li=b.t==='li'||b.t==='ol';
+   if(b.t==='code'){arr.push({text:b.x.split('\n').slice(0,10).join('\n'),options:{fontFace:'Courier New',fontSize:12,color:'444444',breakLine:true}});return}
+   if(li){arr.push({text:plain(b.x),options:{bullet:b.t==='ol'?{type:'number'}:true,breakLine:true,paraSpaceAfter:6}});return}
+   mdRuns(b.x).forEach((r,k,a)=>arr.push({text:r.x,options:{bold:!!r.b,italic:!!r.i,fontFace:r.c?'Courier New':undefined,breakLine:k===a.length-1,paraSpaceAfter:6}}));
+  });
+  s.addText(arr,{x:0.6,y:1.25,w:8.8,h:4.0,fontSize:fs,color:'333333',valign:'top',fit:'shrink'});
+ };
+ for(const sec of secs){
+  let list=[],w=0,cont=false;
+  for(const b of sec.items){
+   if(b.t==='table'){
+    flush(sec.t,list,cont);if(list.length)cont=true;list=[];w=0;
+    for(let i=1;i<b.r.length||i===1;i+=9){
+     const s=slide(sec.t||deck,cont),rows=[b.r[0]].concat(b.r.slice(i,i+9));cont=true;
+     s.addTable(rows.map((r,ri)=>r.map(c=>({text:plain(c),options:{bold:ri===0,fill:ri===0?{color:'E7ECF4'}:undefined,color:'333333'}}))),{x:0.6,y:1.3,w:8.8,fontSize:12,border:{type:'solid',color:'BBBBBB',pt:1}});
+     if(i+9>=b.r.length)break;
+    }
+    continue;
+   }
+   if(w+wt(b)>9&&list.length){flush(sec.t,list,cont);cont=true;list=[];w=0}
+   list.push(b);w+=wt(b);
+  }
+  if(list.length||(!sec.items.length&&sec.t&&!sec.first)){if(list.length)flush(sec.t,list,cont);else{const s=slide(sec.t,false)}}
+ }
+ return pp.write({outputType:out||'blob'});
+}
+
+let vfBlob=null;
+function vfOut(h,er){const o=$('#vfo');if(!o)return;o.style.display='';o.style.color=er?'var(--er)':'';o.innerHTML=h}
+async function vfRun(z,b){
+ const id=z==='zvb'?'removebg':'elevenlabs',k=(cons[id]||{}).key||'';
+ if(z==='zvd'){if(vfBlob)zdl(vfBlob.n,vfBlob.b,vfBlob.t);return}
+ if(!k){vfOut('Falta tu clave de '+CON[id].n+'. Ponla en Conectores (el botón de arriba).',1);return}
+ const old=b.textContent;b.textContent='Trabajando…';
+ try{
+  if(z==='zvl'){
+   const x=await fj('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}}),vs=x.voices||[];
+   if(!vs.length)throw new Error('no hay voces en tu cuenta');
+   $('#vvz').innerHTML=vs.map(v=>'<option value="'+esc(v.voice_id)+'">'+esc(v.name)+'</option>').join('');vfOut('✓ '+vs.length+' voces cargadas')
+  }else if(z==='zvv'){
+   const t=($('#vtx').value||'').trim().slice(0,2500);if(!t){vfOut('Escribe el texto a narrar',1);return}
+   const r=await tf('https://api.elevenlabs.io/v1/text-to-speech/'+E($('#vvz').value)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text:t,model_id:'eleven_multilingual_v2'})},120000);
+   if(!r.ok){let m='';try{const j=await r.json();m=(j.detail&&(j.detail.message||j.detail))||''}catch{}throw new Error(r.status+' '+String(m).slice(0,120))}
+   const bl=await r.blob();vfBlob={b:bl,n:'voz-'+today()+'.mp3',t:'audio/mpeg'};
+   vfOut('<audio controls src="'+URL.createObjectURL(bl)+'" style="width:100%"></audio><div class="row"><button data-q="zvd">Guardar / compartir</button></div>')
+  }else if(z==='zvb'){
+   const f=($('#vbf').files||[])[0];if(!f){vfOut('Elige una imagen primero',1);return}
+   if(f.size>12e6){vfOut('La imagen pesa más de 12 MB',1);return}
+   const fd=new FormData();fd.append('image_file',f);fd.append('size','auto');fd.append('format','png');
+   const r=await tf('https://api.remove.bg/v1.0/removebg',{method:'POST',headers:{'X-Api-Key':k},body:fd},120000);
+   if(!r.ok){let m='';try{m=(await r.json()).errors[0].title}catch{}throw new Error(r.status+' '+m)}
+   const bl=await r.blob();vfBlob={b:bl,n:'sin-fondo-'+today()+'.png',t:'image/png'};
+   vfOut('<img src="'+URL.createObjectURL(bl)+'" style="max-width:100%;border-radius:10px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px"><div class="row"><button data-q="zvd">Guardar / compartir</button></div>')
+  }
+ }catch(x){vfOut('✗ '+x.message,1)}
+ b.textContent=old
+}
+/* ---------- Publicar con enlace (GitHub Pages) ---------- */
+const ghHead=t=>({Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'});
+const ghCred=()=>{const k=((cons.githubpages||{}).key||'').split('|');return{u:(k[0]||'').trim(),t:(k[1]||'').trim()}};
+const ghReq=(p,t,o)=>tf('https://api.github.com'+p,{...(o||{}),headers:ghHead(t)},30000);
+let pubs=ld('pubs',[]);
+const slugify=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+async function ghPublish(slug,text){
+ const{u,t}=ghCred();if(!u||!t)throw new Error('Pon tu usuario y token de GitHub en Conectores → GitHub Pages (formato USUARIO|TOKEN)');
+ const repo='taller-sitios';let branch='main';
+ let r=await ghReq('/repos/'+u+'/'+repo,t);
+ if(r.status===404){
+  r=await ghReq('/user/repos',t,{method:'POST',body:JSON.stringify({name:repo,description:'Sitios publicados desde Taller IA',private:false,auto_init:true})});
+  if(!r.ok)throw new Error('No pude crear el repositorio ('+r.status+'). El token necesita el permiso public_repo.');
+  branch=(await r.json()).default_branch||'main';await new Promise(x=>setTimeout(x,2500))
+ }else if(r.ok)branch=(await r.json()).default_branch||'main';
+ else throw new Error(r.status===401?'Token inválido o vencido':'GitHub respondió '+r.status);
+ const path='/repos/'+u+'/'+repo+'/contents/'+slug+'/index.html';
+ let sha;const g=await ghReq(path,t);if(g.ok)sha=(await g.json()).sha;
+ const pr=await ghReq(path,t,{method:'PUT',body:JSON.stringify({message:'Publicar '+slug,content:b64(new TextEncoder().encode(text)),sha,branch})});
+ if(!pr.ok)throw new Error('No se pudo subir el archivo ('+pr.status+') '+(await pr.text()).slice(0,100));
+ const pg=await ghReq('/repos/'+u+'/'+repo+'/pages',t);
+ if(pg.status===404)await ghReq('/repos/'+u+'/'+repo+'/pages',t,{method:'POST',body:JSON.stringify({source:{branch,path:'/'}})});
+ const url='https://'+u.toLowerCase()+'.github.io/'+repo+'/'+slug+'/';
+ pubs=pubs.filter(x=>x.s!==slug);pubs.unshift({s:slug,u:url,d:today()});sv('pubs',pubs);
+ return url;
+}
+async function ghPubFile(f,b){
+ const base=f.name.replace(/\.\w+$/,'');
+ let slug=prompt('Nombre del sitio en el enlace (letras, números y guiones):',base==='index'?'mi-sitio':slugify(base));
+ if(!slug)return;slug=slugify(slug);if(!slug)return;
+ const old=b.textContent;b.textContent='Publicando…';
+ try{const url=await ghPublish(slug,f.text);b.textContent='Publicado ✓';try{await navigator.clipboard.writeText(url)}catch{}alert('Publicado. Enlace (copiado si el teléfono dejó):\n'+url+'\n\nLa primera vez GitHub tarda 1 o 2 minutos en mostrarlo.')}
+ catch(x){b.textContent=old;alert('No se pudo publicar: '+x.message)}
+}
+
+/* ---------- Posts, carruseles y video ---------- */
+const POST_ST={oscuro:{a:'#0f172a',b:'#1e293b',f:'#ffffff',c:'#38bdf8'},claro:{a:'#ffffff',b:'#e2e8f0',f:'#0f172a',c:'#2563eb'},neon:{a:'#1a0033',b:'#4c1d95',f:'#ffffff',c:'#f0abfc'},calido:{a:'#fff7ed',b:'#fdba74',f:'#431407',c:'#ea580c'},verde:{a:'#052e16',b:'#166534',f:'#f0fdf4',c:'#86efac'}};
+const cvWrap=(x,s,mw)=>{const L=[];let l='';for(const t of String(s).split(/\s+/).filter(Boolean)){const n=l?l+' '+t:t;if(x.measureText(n).width>mw&&l){L.push(l);l=t}else l=n}if(l)L.push(l);return L};
+function cvFit(x,text,mw,mh,start,min,font){for(let s=start;s>=min;s-=3){x.font=font(s);const L=cvWrap(x,text,mw);if(L.length*s*1.2<=mh)return{s,L}}x.font=font(min);return{s:min,L:cvWrap(x,text,mw)}}
+function cvSlide(c,W,H,sl,i,n,st,brand,o){
+ o=o||{};const x=c.getContext('2d');if(c.width!==W)c.width=W;if(c.height!==H)c.height=H;
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,st.a);g.addColorStop(1,st.b);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const p=o.p==null?1:o.p;
+ if(o.img){const im=o.img,z=1+0.08*p,sc=Math.max(W/im.width,H/im.height)*z,dw=im.width*sc,dh=im.height*sc;x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,W,H)}
+ x.fillStyle=st.c;x.globalAlpha=.16;x.beginPath();x.arc(W*(.88-.06*p),H*.1,W*.3,0,7);x.fill();x.beginPath();x.arc(W*.08,H*.95,W*.22,0,7);x.fill();x.globalAlpha=1;
+ const fg=o.img?'#ffffff':st.f,pad=Math.round(W*.09),mw=W-pad*2,vid=o.mode==='video';
+ const F=s=>'800 '+s+'px "Arial Black",Impact,Arial,sans-serif',B=s=>'500 '+s+'px Arial,sans-serif';
+ const cover=i===0&&!vid,tf0=cover?.11:vid?.095:.08;
+ const t=cvFit(x,sl.t||'',mw,H*(cover?.4:vid?.55:.3),Math.round(W*tf0),Math.round(W*.04),F);
+ const bf=sl.b?cvFit(x,sl.b,mw,H*.3,Math.round(W*.045),Math.round(W*.028),B):null;
+ const gap=Math.round(W*.04),th=t.L.length*t.s*1.2,bh=bf?bf.L.length*bf.s*1.4:0,tot=th+(bf?gap+bh:0)+Math.round(W*.03);
+ const a=Math.min(1,p*5),dy=(1-a)*H*.03;
+ let y=(H-tot)/2+dy;
+ x.globalAlpha=a;x.textBaseline='top';x.textAlign='left';
+ x.fillStyle=st.c;x.fillRect(pad,y-Math.round(W*.03)-8,Math.round(W*.14),8);
+ x.fillStyle=fg;x.font=F(t.s);t.L.forEach(l=>{x.fillText(l,pad,y);y+=t.s*1.2});
+ if(bf){y+=gap;x.font=B(bf.s);x.globalAlpha=a*.9;bf.L.forEach(l=>{x.fillText(l,pad,y);y+=bf.s*1.4})}
+ x.globalAlpha=.75;x.fillStyle=fg;x.font=B(Math.round(W*.032));x.textBaseline='bottom';
+ if(brand){x.textAlign='left';x.fillText(brand,pad,H-pad*.7)}
+ if(!vid&&n>1){x.textAlign='right';x.fillText(cover?'Desliza →':(i+1)+'/'+n,W-pad,H-pad*.7)}
+ x.globalAlpha=1;
+ if(vid&&o.tp!=null){x.fillStyle=st.c;x.fillRect(0,0,W*o.tp,Math.round(H*.006))}
+}
+const cvBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+let poC=[],poCap='';
+const qo=(h,er)=>{const o=$('#qpo');if(!o)return;o.style.display='';o.style.color=er?'var(--er)':'';o.innerHTML=h};
+async function poGen(b){
+ const tema=($('#qpt').value||'').trim();if(!tema){qo('Escribe de qué trata el post',1);return}
+ const n=+$('#qpn').value,[W,H]=$('#qpf').value.split('x').map(Number),st=POST_ST[$('#qps').value]||POST_ST.oscuro,brand=($('#qpb').value||'').trim();
+ const old=b.textContent;b.textContent='Creando…';qo('Pidiéndole el texto a la IA…');
+ try{
+  const x=await bookCall('Eres un creador de contenido para redes sociales, en español. Responde SOLO JSON: {"slides":[{"t":"título corto, máx 8 palabras","b":"texto de apoyo, máx 25 palabras (puede ir vacío en la portada)"}],"pie":"texto para publicar el post, con 4 hashtags"} con exactamente '+n+' slides: la primera es un gancho que detenga el scroll y la última es una llamada a la acción.','Tema: '+tema+(brand?'\nMarca: '+brand:''));
+  const j=jp(x.text),sl=(j.slides||[]).slice(0,n).map(s=>({t:String(s.t||''),b:String(s.b||'')}));
+  if(!sl.length)throw new Error('la IA no devolvió el formato esperado, intenta otra vez');
+  poC=sl.map((s,i)=>{const c=document.createElement('canvas');cvSlide(c,W,H,s,i,sl.length,st,brand);return c});poCap=String(j.pie||'');
+  const o=$('#qpo');o.style.display='';o.style.color='';o.innerHTML='';
+  poC.forEach((c,i)=>{c.style.cssText='width:100%;border-radius:10px;margin-bottom:6px';const d=document.createElement('div');d.appendChild(c);d.insertAdjacentHTML('beforeend','<div class="row"><button data-q="zqi" data-id="'+i+'">Guardar imagen '+(i+1)+'</button></div>');o.appendChild(d)});
+  o.insertAdjacentHTML('beforeend','<div class="row"><button class="p" data-q="zqz">Descargar todas (ZIP)</button><button data-q="zqs">Compartir todas</button></div>'+(poCap?'<div class="pv"><b>Texto para publicar</b><span style="white-space:pre-wrap">'+esc(poCap)+'</span><button data-q="zqc">Copiar texto</button></div>':''))
+ }catch(e){qo('✗ '+e.message.slice(0,200),1)}
+ b.textContent=old
+}
+async function poFiles(){return Promise.all(poC.map(async(c,i)=>new File([await cvBlob(c)],'post-'+(i+1)+'.png',{type:'image/png'})))}
+async function qRun(z,b,id){
+ try{
+  if(z==='zqg')return poGen(b);
+  if(z==='zqv')return vdGen(b);
+  if(z==='zqi'){const f=(await poFiles())[+id];if(f)await zdl(f.name,f,'image/png');return}
+  if(z==='zqz'){const Z=await loadZip(),zz=new Z();(await poFiles()).forEach(f=>zz.file(f.name,f));await zdl('carrusel-'+today()+'.zip',await zz.generateAsync({type:'blob'}),'application/zip');return}
+  if(z==='zqs'){const fs=await poFiles();if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});return}catch{}}const Z=await loadZip(),zz=new Z();fs.forEach(f=>zz.file(f.name,f));await zdl('carrusel-'+today()+'.zip',await zz.generateAsync({type:'blob'}),'application/zip');return}
+  if(z==='zqc'){try{await navigator.clipboard.writeText(poCap);b.textContent='Copiado'}catch{alert(poCap)}return}
+  if(z==='zqd'){if(vdOut)await zdl(vdOut.n,vdOut.b,vdOut.t);return}
+  if(z==='zql'){const p=pubs[+id];if(p){try{await navigator.clipboard.writeText(p.u);b.textContent='Copiado'}catch{alert(p.u)}}return}
+  if(z==='zqx'){pubs.splice(+id,1);sv('pubs',pubs);qv('pb');return}
+ }catch(e){alert('Error: '+e.message)}
+}
+let vdOut=null;
+const vo=(h,er)=>{const o=$('#qvo');if(!o)return;o.style.display='';o.style.color=er?'var(--er)':'';o.innerHTML=h};
+async function vdGen(b){
+ const tema=($('#qvt').value||'').trim();if(!tema){vo('Escribe de qué trata el video',1);return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){vo('Este teléfono no puede grabar video desde la app',1);return}
+ const n=+$('#qvn').value,st=POST_ST[$('#qvs').value]||POST_ST.oscuro,brand=($('#qvb').value||'').trim(),voice=$('#qvv').value,key=(cons.elevenlabs||{}).key||'';
+ if(voice&&!key){vo('Para la voz falta tu clave de ElevenLabs en Conectores (o elige "Sin voz")',1);return}
+ const old=b.textContent;b.textContent='Trabajando…';let ac;
+ try{
+  vo('Pidiéndole el guion a la IA…');
+  const x=await bookCall('Eres un guionista de videos cortos verticales para TikTok y Reels, en español. Responde SOLO JSON: {"escenas":[{"t":"texto en pantalla, máx 10 palabras","v":"frase que se narra, máx 22 palabras"}]} con exactamente '+n+' escenas: la primera es un gancho fuerte y la última una llamada a la acción.','Tema: '+tema+(brand?'\nMarca: '+brand:''));
+  const sc=(jp(x.text).escenas||[]).slice(0,n).map(s=>({t:String(s.t||''),v:String(s.v||s.t||'')}));
+  if(!sc.length)throw new Error('la IA no devolvió el formato esperado, intenta otra vez');
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  const bufs=[];
+  if(voice){for(let i=0;i<sc.length;i++){vo('Creando la voz '+(i+1)+'/'+sc.length+'…');
+   const r=await tf('https://api.elevenlabs.io/v1/text-to-speech/'+E(voice)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text:sc[i].v,model_id:'eleven_multilingual_v2'})},120000);
+   if(!r.ok)throw new Error('ElevenLabs '+r.status+' '+(await r.text()).slice(0,100));
+   bufs.push(await ac.decodeAudioData(await r.arrayBuffer()))}}
+  const imgs=[];for(const f of ($('#qvi').files||[]))try{imgs.push(await createImageBitmap(f))}catch{}
+  const ds=sc.map((s,i)=>bufs[i]?bufs[i].duration+.5:Math.max(3,s.v.split(/\s+/).length*.38)),T=ds.reduce((a,v)=>a+v,0),W=720,H=1280;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const stream=cv.captureStream(30),dest=ac.createMediaStreamDestination();
+  if(voice)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:3000000}:{}),ch=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  const fin=new Promise(r=>rec.onstop=r);
+  await ac.resume();cvSlide(cv,W,H,{t:sc[0].t},0,sc.length,st,brand,{mode:'video',p:0,tp:0,img:imgs[0]});
+  rec.start(500);const t0=performance.now();let idx=-1;
+  await new Promise(res=>{const tick=()=>{
+   const t=(performance.now()-t0)/1000;if(t>=T){res();return}
+   let k=0,acc=0;while(k<ds.length-1&&t>=acc+ds[k]){acc+=ds[k];k++}
+   if(k!==idx){idx=k;if(bufs[k]){const s=ac.createBufferSource();s.buffer=bufs[k];s.connect(dest);s.start()}}
+   cvSlide(cv,W,H,{t:sc[k].t},k,sc.length,st,brand,{mode:'video',p:(t-acc)/ds[k],tp:t/T,img:imgs.length?imgs[k%imgs.length]:null});
+   vo('Grabando '+Math.round(t)+' de '+Math.round(T)+' s. No cambies de app hasta que termine.');
+   requestAnimationFrame(tick)};tick()});
+  rec.stop();await fin;
+  const type=(rec.mimeType||mt||'video/webm').split(';')[0],bl=new Blob(ch,{type});
+  vdOut={b:bl,n:'video-'+today()+'.'+(/mp4/.test(type)?'mp4':'webm'),t:type};
+  vo('<video controls playsinline src="'+URL.createObjectURL(bl)+'" style="width:100%;max-height:60vh;border-radius:10px;background:#000"></video><div class="row"><button class="p" data-q="zqd">Guardar / compartir</button></div><span style="color:var(--mu);font-size:12px">Formato '+(/mp4/.test(type)?'MP4':'WebM (si una red social no lo acepta, conviértelo a MP4 con cualquier app de video)')+'.</span>')
+ }catch(e){vo('✗ '+e.message.slice(0,200),1)}
+ try{ac&&ac.close()}catch{}
+ b.textContent=old
+}
+let _tq=0;
+function toastQ(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:12px;right:12px;bottom:'+(80+_tq*54)+'px;z-index:99999;background:#7a2a1f;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.4)';document.body.appendChild(d);_tq++;setTimeout(()=>{d.remove();_tq=Math.max(0,_tq-1)},6000)}
+
+$('#bx').onclick=()=>{zmas();$('#mas').classList.add('on')};
+$('#mc').onclick=()=>{$('#mas').classList.remove('on');zbadge()};
+$('#masb').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z,id=b.dataset.id;
+ if(z==='ga'){const t=$('#gt').value.trim();if(!t)return;goals.push({id:Date.now(),t,d:$('#gd').value,done:false});sv('goals',goals);zmas();zbadge()}
+ else if(z==='gc'){const g=goals.find(x=>x.id==id);if(g){g.done=!g.done;sv('goals',goals)}zmas();zbadge()}
+ else if(z==='gx'){goals=goals.filter(x=>x.id!=id);sv('goals',goals);zmas();zbadge()}
+ else if(z==='cm'){
+  const m=[...hist].reverse().find(x=>x.role==='assistant'&&!x.err&&!x.img&&!x.bkid);
+  if(!m){alert('No hay una respuesta para convertir en tarjetas');return}
+  b.textContent='Creando…';
+  try{const x=await bookCall('Responde SOLO JSON: [{"q":"pregunta","a":"respuesta corta"}] con 8 a 15 tarjetas de estudio del texto. Sin texto extra.',m.content.slice(0,8000));
+   JSON.parse(x.text.match(/\[[\s\S]*\]/)[0]).forEach(c=>{if(c.q&&c.a)cards.push({id:Date.now()+Math.random(),q:String(c.q),a:String(c.a),ok:0,fail:0})});sv('cards',cards)}
+  catch(err){alert('No pude crear las tarjetas: '+err.message.slice(0,100))}
+  zmas();
+ }
+ else if(z==='cr')zrev();
+ else if(z==='cs'&&rv)$('#crv').innerHTML+=`<div class="pvx">${esc(rv.a)}</div><div class="row"><button class="p" data-z="ck">Lo sé</button><button data-z="cn">Me falla</button></div>`;
+ else if(z==='ck'&&rv){rv.ok++;sv('cards',cards);zrev()}
+ else if(z==='cn'&&rv){rv.fail++;sv('cards',cards);zrev()}
+ else if(z==='tp'){$('#t').value=TP[+id][1];$('#mas').classList.remove('on');$('#t').focus()}
+ else if(z==='rl'){$('#mas').classList.remove('on');$('#t').value='Revisa tu última respuesta: corrige errores, quita repeticiones y mejora la claridad. Entrégame la versión corregida COMPLETA; si era un archivo, devuélvelo como archivo .html.';send({preventDefault(){}})}
+ else if(z==='rb'){
+  if(!bk||!bk.body.length){alert('Todavía no hay un libro para revisar');return}
+  if(busy)return;$('#mas').classList.remove('on');busy=true;render();
+  const msg=hist.find(m=>m.bkid===bk.id);
+  try{
+   for(let i=0;i<bk.body.length;i++){
+    status='Revisando capítulo '+(i+1)+' de '+bk.body.length+'…';render();
+    const x=await bookCall('Eres un corrector profesional. Corrige ortografía y gramática, quita repeticiones y frases vacías, sin acortar el contenido. Devuelve el mismo HTML limpio con solo <h3>, <p>, <ul><li>, <blockquote>, <b>, <i>.','Capítulo '+(i+1)+':\n'+bk.body[i]);
+    bk.body[i]=x.text.replace(/```(?:html)?/g,'').trim();sv('bk',bk);if(msg)msg.content=bookMsg(bk);
+   }
+   hist.push({role:'assistant',content:'Revisé los '+bk.body.length+' capítulos. El libro ya está corregido.',by:'Revisor'});
+  }catch(err){hist.push({err:1,role:'assistant',content:'La revisión se detuvo: '+err.message.slice(0,120)})}
+  busy=false;status='';saveChats();render();
+ }
+ else if(z==='be'){sv('lastbk',today());const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}await zdl('taller-ia-respaldo-'+today()+'.json',JSON.stringify(o),'application/json');zmas()}
+ else if(z==='bi')$('#bif').click();
+ else if(z==='na')nauth('login');
+ else if(z==='nc')nauth('register');
+ else if(z==='nu'||z==='nr'||z==='nx')nube(z);
+});
+$('#masb').addEventListener('change',e=>{
+ if(e.target.id==='ist'){ims.st=e.target.value;sv('ims',ims)}
+ else if(e.target.id==='isz'){ims.sz=e.target.value;sv('ims',ims)}
+});
+$('#bif').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object'||(!o.chats&&!o.prov))throw new Error('no parece una copia de Taller IA');
+  if(!confirm('Esto reemplaza lo que hay ahora en la app. ¿Seguir?'))return;
+  Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}
+ catch(x){alert('No pude restaurar: '+x.message)}
+ e.target.value='';
+};
+$('#sd').addEventListener('change',e=>{if(e.target.id==='cfs'){cf=e.target.value;side()}});
+$('#pth').onchange=()=>{if(curpv)$('#fr').srcdoc=pvt()};
+$('#psh').onclick=()=>{if(curpv)zdl(curpv.name,pvt(),'text/html')};
+zbadge();
+
+/* ---------- Pro ---------- */
+let lib2=ld('lib',[]),cli=ld('cli',[]),recs=ld('rec',[]);
+const ST=['Interesado','Cotizado','Pagado','Entregado'];
+const IN=(id,ph,n)=>`<input id="${id}" placeholder="${ph}"${n?' inputmode="decimal"':''}>`;
+const MN=[['cs','Consejo de IAs','3 IAs responden y una cuarta las compara'],['lib','Biblioteca','sube documentos y pregunta, con fuentes'],['cli','Clientes','seguimiento y mensaje por WhatsApp'],['est','Estrategia','FODA, competencia, modelo y plan de negocio'],['pre','Presentaciones','diapositivas con vista previa y PDF'],['kal','Calculadora de precios','margen, equilibrio, USD y Bs'],['dat','Datos con gráficas','sube Excel o CSV y obtén un resumen'],['rec','Recetas','tus pedidos repetidos como botones'],['ver','Verificador','revisa datos de una respuesta con búsqueda web']];
+const EST=[['FODA','Hazme un análisis FODA completo de mi negocio en un archivo .html (cuadrícula 2x2) y luego 5 acciones concretas. Mi negocio: '],['Competencia','Haz un análisis de competencia: tabla comparativa (precio, oferta, fortalezas, debilidades), huecos de mercado y cómo diferenciarme. Archivo .html. Competidores o rubro: '],['Modelo de negocio','Arma mi modelo de negocio (lienzo de 9 bloques) en un archivo .html y dime qué validar primero. Negocio: '],['Plan de negocio','Escribe un manual de plan de negocio completo de 20 páginas (resumen, mercado, oferta, marketing, operaciones, finanzas, riesgos, plan a 12 meses). Negocio: ']];
+const SL='UN solo archivo .html: cada diapositiva a pantalla completa 16:9, navegación con flechas y botones, y @media print con una diapositiva por página. ';
+const PRE=[['Pitch','Hazme una presentación pitch en '+SL+'Tema: '],['Propuesta','Hazme una propuesta comercial en diapositivas en '+SL+'Para: '],['Informe','Hazme un informe en diapositivas con datos clave en '+SL+'Sobre: '],['Catálogo','Hazme un catálogo de productos o servicios en diapositivas en '+SL+'Mis productos: ']];
+async function qrun(u,fn){
+ if(busy)return;$('#pro').classList.remove('on');busy=true;hist.push({role:'user',content:u});render();
+ try{const r=await fn();hist.push({role:'assistant',content:r.text,by:r.by});zvs(r.text)}catch(e){hist.push({err:1,role:'assistant',content:e.message})}
+ busy=false;status='';saveChats();render();
+}
+async function consejo(q){
+ const pool=prov.filter(p=>p.on&&p.key&&!(cool[p.id]>Date.now())).sort(()=>Math.random()-.5).slice(0,3);
+ if(pool.length<2)throw new Error('Necesitas al menos 2 IAs activas con clave.');
+ status='Consultando '+pool.length+' IAs…';render();curSys='';curX=sysX();
+ const rs=(await Promise.all(pool.map(async p=>{try{return{n:p.name,t:await(p.type==='gemini'?callGemini:callOpenAI)(p,[{role:'user',content:q}])}}catch(e){return null}}))).filter(Boolean);
+ if(!rs.length)throw new Error('Ninguna IA respondió.');
+ status='Comparando respuestas…';render();
+ const j=await route([{role:'user',content:'Pregunta: '+q+'\n\n'+rs.map(r=>'['+r.n+']\n'+r.t.slice(0,3500)).join('\n\n')}],'Eres un juez imparcial. Con las respuestas de varias IAs entrega: 1) En qué coinciden, 2) En qué difieren (quién dice qué), 3) Conclusión recomendada y nivel de confianza. Sé concreto, en el idioma del usuario.','redacción');
+ return{text:j.text,by:'Consejo: '+rs.map(r=>r.n).join(', ')}
+}
+const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const qpage=(t,i)=>{const m=[...t.slice(0,i+1).matchAll(/--- Página (\d+) ---/g)];return m.length?m[m.length-1][1]:'-'};
+async function qlib(q){
+ const ds=lib2.filter(d=>String(d.pj||'')===String(curpj||''));
+ if(!ds.length)throw new Error('No hay documentos en esta biblioteca. Súbelos en Pro → Biblioteca.');
+ const w=nz(q).split(/\W+/).filter(x=>x.length>3),ch=[];
+ ds.forEach(d=>{for(let i=0;i<d.text.length;i+=1500){const t=d.text.slice(i,i+1500),l=nz(t);ch.push({s:w.reduce((a,x)=>a+(l.includes(x)?1:0),0),r:d.name+' · pág. '+qpage(d.text,i),t})}});
+ const top=ch.sort((a,b)=>b.s-a.s).slice(0,6);
+ status='Buscando en tus documentos…';render();
+ const x=await route([{role:'user',content:'Pregunta: '+q+'\n\nFragmentos de los documentos:\n'+top.map(c=>'['+c.r+']\n'+c.t).join('\n\n')}],'Responde SOLO con lo que digan los fragmentos y cita la fuente [documento · pág.] tras cada dato. Si no está en los fragmentos, dilo claramente.','investigación');
+ return{text:x.text,by:'Biblioteca ('+ds.length+' doc.) · '+x.by}
+}
+async function qver(){
+ const m=[...hist].reverse().find(x=>x.role==='assistant'&&!x.err&&!x.img);if(!m)throw new Error('No hay respuesta para verificar.');
+ status='Buscando afirmaciones…';render();
+ const a=await bookCall('Responde SOLO JSON: {"afirmaciones":["..."]} con hasta 5 afirmaciones factuales verificables (datos, cifras, fechas, nombres) del texto. Cada una debe entenderse sola.',m.content.slice(0,6000));
+ const cl=JSON.parse(a.text.match(/\{[\s\S]*\}/)[0]).afirmaciones.slice(0,5),id=['tavily','brave','serper','jinasearch','wikipedia'].find(conReady);
+ const ev=await Promise.all(cl.map(async c=>{try{return await CON[id].run(c,(cons[id]||{}).key)}catch(e){return '(sin resultados)'}}));
+ status='Contrastando…';render();
+ const x=await bookCall('Eres un verificador de datos. Para cada afirmación indica ✅ respaldada, ⚠️ dudosa o ❌ contradicha según la evidencia, con una línea de explicación y la fuente si aparece. No inventes: si la evidencia no alcanza, pon ⚠️.',cl.map((c,i)=>'Afirmación '+(i+1)+': '+c+'\nEvidencia ('+CON[id].n+'): '+String(ev[i]).slice(0,1500)).join('\n\n'));
+ return{text:x.text+'\n\nVerificado con '+CON[id].n+(id==='wikipedia'?'. Para mejores resultados activa Tavily o Brave en Conectores.':'.'),by:'Verificador · '+x.by}
+}
+const qcsv=t=>t.split('\n').filter(l=>l.trim()&&!/^---/.test(l)).map(l=>{const r=[];let c='',q=0;for(const h of l){if(h==='"')q=!q;else if(h===','&&!q){r.push(c);c=''}else c+=h}r.push(c);return r.map(x=>x.trim())});
+function qdata(text,name){
+ const R=qcsv(text);if(R.length<2){alert('No encontré datos en el archivo');return}
+ const H=R[0],B=R.slice(1),num=v=>parseFloat(String(v||'').replace(/[$,\s]/g,'')),
+  nc=H.map((h,i)=>i).filter(i=>B.filter(r=>!isNaN(num(r[i]))).length>=B.length*.7),tc=H.map((h,i)=>i).find(i=>!nc.includes(i));
+ const sm=nc.map(i=>{const v=B.map(r=>num(r[i])).filter(x=>!isNaN(x)),t=v.reduce((a,b)=>a+b,0);return'<tr><td>'+esc(H[i])+'</td><td>'+v.length+'</td><td>'+t.toFixed(2)+'</td><td>'+(t/v.length).toFixed(2)+'</td><td>'+Math.min(...v)+'</td><td>'+Math.max(...v)+'</td></tr>'}).join('');
+ let ch='';
+ if(nc.length&&tc!=null){const g={};B.forEach(r=>{const n=num(r[nc[0]]);if(!isNaN(n))g[r[tc]||'-']=(g[r[tc]||'-']||0)+n});const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,12),mx=e[0][1]||1;ch='<h2>'+esc(H[nc[0]])+' por '+esc(H[tc])+'</h2>'+e.map(([k,v])=>'<div class="b"><span>'+esc(k)+'</span><i style="width:'+Math.max(2,v/mx*100)+'%"></i><b>'+v.toFixed(2)+'</b></div>').join('')}
+ const html='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resumen de datos</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:20px;color:#222}h1{margin:0}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#eee}.b{display:grid;grid-template-columns:110px 1fr 80px;gap:8px;align-items:center;margin:5px 0;font-size:14px}.b i{display:block;height:18px;background:#2a9d8f;border-radius:4px}.b b{text-align:right}</style></head><body><h1>Resumen de '+esc(name)+'</h1><p>'+B.length+' filas · '+H.length+' columnas</p>'+(sm?'<h2>Columnas numéricas</h2><table><tr><th>Columna</th><th>N</th><th>Suma</th><th>Promedio</th><th>Mín</th><th>Máx</th></tr>'+sm+'</table>':'<p>No encontré columnas numéricas.</p>')+ch+'</body></html>';
+ $('#pro').classList.remove('on');curpv={name:'resumen-datos.html',text:html};$('#pth').value='';$('#pvn').textContent=curpv.name;$('#fr').srcdoc=html;$('#pvw').classList.add('on');
+}
+function qcalc(){
+ const g=i=>parseFloat(($('#'+i).value||'0').replace(',','.'))||0,c=g('kc'),m=g('km'),co=g('kcm'),f=g('kf'),t=g('kt'),d=1-(m+co)/100;
+ if(!c||d<=0){$('#kr').textContent='Pon el costo y que margen + comisión sea menor a 100%.';return}
+ const p=c/d,u=p-c-p*co/100;
+ $('#kr').innerHTML='<b>Precio de venta: $'+p.toFixed(2)+'</b>'+(t?' (Bs '+(p*t).toFixed(2)+')':'')+'<br>Ganancia por venta: $'+u.toFixed(2)+(f&&u>0?'<br>Ventas para cubrir costos fijos ($'+f+'): '+Math.ceil(f/u):'');
+}
+const qtp=l=>'<div class="pv">'+l.map((t,i)=>'<button data-q="tp" data-l="'+(l===EST?'e':'p')+'" data-id="'+i+'">'+t[0]+'</button>').join('')+'<span style="color:var(--mu);font-size:12px">Se escribe el pedido en el chat: completa al final de qué trata y envía.</span></div>';
+function qv(v){
+ $('#prt').textContent=v==='menu'?'Herramientas Pro':MN.find(m=>m[0]===v)[1];$('#pk').style.display=v==='menu'?'none':'';
+ const pn=(projects.find(x=>x.id==curpj)||{}).name||'sin proyecto';let h='';
+ if(v==='menu')h=MN.map(m=>'<button data-v="'+m[0]+'" style="text-align:left;width:100%;margin-bottom:8px"><b>'+m[1]+'</b><br><small style="color:var(--mu)">'+m[2]+'</small></button>').join('');
+ else if(v==='cs')h='<div class="pv"><span style="color:var(--mu);font-size:12px">Hasta 3 de tus IAs activas responden por separado; otra compara y concluye. Úsalo para decisiones importantes.</span><textarea id="qa" rows="4" placeholder="Tu pregunta o decisión"></textarea><button class="p" data-q="csgo">Consultar al consejo</button></div>';
+ else if(v==='lib'){const ds=lib2.filter(d=>String(d.pj||'')===String(curpj||''));h='<div class="pv"><span style="color:var(--mu);font-size:12px">Biblioteca del proyecto: '+esc(pn)+'. Los documentos se guardan en el teléfono (espacio limitado).</span><button data-q="lfa">Subir documentos</button>'+ds.map(d=>'<div class="row"><span style="flex:1">'+esc(d.name)+' <small style="color:var(--mu)">'+Math.round(d.text.length/1000)+'k</small></span><button data-q="ldel" data-id="'+d.id+'">✕</button></div>').join('')+'</div><div class="pv"><textarea id="qa" rows="3" placeholder="Pregunta sobre tus documentos"></textarea><button class="p" data-q="lgo">Preguntar con fuentes</button></div>'}
+ else if(v==='cli')h='<div class="pv"><b>Nuevo cliente</b>'+IN('cn','Nombre')+IN('ct','WhatsApp con código, ej: 584121234567',1)+IN('cnt','Nota (qué quiere o compró)')+'<button class="p" data-q="cadd">Agregar</button></div>'+cli.map(c=>'<div class="pv"><div class="row"><b style="flex:1">'+esc(c.n)+'</b><select data-q="cst" data-id="'+c.id+'">'+ST.map(s=>'<option'+(s===c.st?' selected':'')+'>'+s+'</option>').join('')+'</select></div><span style="color:var(--mu);font-size:12px">'+esc(c.note||'')+'</span><div class="row"><input type="date" data-q="cfu" data-id="'+c.id+'" value="'+(c.fu||'')+'" style="flex:1"><button data-q="cwa" data-id="'+c.id+'">WhatsApp</button><button data-q="cdel" data-id="'+c.id+'">✕</button></div></div>').join('');
+ else if(v==='est')h=qtp(EST);else if(v==='pre')h=qtp(PRE);
+ else if(v==='kal')h='<div class="pv"><span style="color:var(--mu);font-size:12px">El margen es sobre el precio de venta.</span>'+IN('kc','Costo por unidad (USD)',1)+IN('km','Margen deseado (%)',1)+IN('kcm','Comisión o impuestos (%)',1)+IN('kf','Costos fijos del mes (USD, opcional)',1)+IN('kt','Tasa Bs por USD (opcional)',1)+'<button data-q="ktasa">Traer tasa BCV</button><div id="kr" style="color:var(--ac)"></div></div>';
+ else if(v==='dat')h='<div class="pv"><span style="color:var(--mu);font-size:12px">Sube un Excel o CSV. Se arma un resumen con totales, promedios y una gráfica, sin gastar cupo de IA.</span><button class="p" data-q="dpick">Elegir archivo</button></div>';
+ else if(v==='rec')h='<div class="pv"><b>Nueva receta</b>'+IN('rn','Nombre del botón')+'<textarea id="rp" rows="4" placeholder="Pedido. Usa {llaves} para lo que cambia, ej: Analiza esta competencia: {competidor}"></textarea><button class="p" data-q="radd">Guardar</button><button data-q="rlast">Guardar mi último pedido</button></div>'+recs.map(r=>'<div class="pv"><div class="row"><button class="p" data-q="ruse" data-id="'+r.id+'" style="flex:1">'+esc(r.n)+'</button><button data-q="rdel" data-id="'+r.id+'">✕</button></div></div>').join('');
+ else if(v==='ver')h='<div class="pv"><span style="color:var(--mu);font-size:12px">Toma la última respuesta, saca sus datos y cifras, los busca en la web y marca cuáles están respaldados.</span><button class="p" data-q="vgo">Verificar la última respuesta</button></div>';
+ $('#prb').innerHTML=h||qv2(v);
+}
+$('#bpro').onclick=()=>{qv('menu');$('#pro').classList.add('on')};
+$('#pcl').onclick=()=>$('#pro').classList.remove('on');
+$('#pk').onclick=()=>qv('menu');
+$('#prb').addEventListener('click',async e=>{
+ const v=e.target.closest('[data-v]');if(v){qv(v.dataset.v);return}
+ const b=e.target.closest('[data-q]');if(!b)return;const z=b.dataset.q,id=b.dataset.id,qa=()=>($('#qa')||{value:''}).value.trim();
+ if(z==='csgo'){const q=qa();if(q)qrun(q,()=>consejo(q))}
+ else if(z==='lgo'){const q=qa();if(q)qrun(q,()=>qlib(q))}
+ else if(z==='lfa')$('#lf').click();
+ else if(z==='ldel'){lib2=lib2.filter(d=>d.id!=id);sv('lib',lib2);qv('lib')}
+ else if(z==='cadd'){const n=$('#cn').value.trim();if(!n)return;cli.unshift({id:Date.now(),n,tel:$('#ct').value.replace(/\D/g,''),note:$('#cnt').value.trim(),st:ST[0],fu:''});sv('cli',cli);qv('cli')}
+ else if(z==='cdel'&&confirm('¿Borrar este cliente?')){cli=cli.filter(c=>c.id!=id);sv('cli',cli);qv('cli')}
+ else if(z==='cwa'){
+  const c=cli.find(x=>x.id==id);b.textContent='…';
+  try{const x=await bookCall('Escribe un mensaje corto y cercano de WhatsApp (máximo 4 líneas) para dar seguimiento a este cliente. Solo el mensaje.','Cliente: '+c.n+'\nEstado: '+c.st+'\nNota: '+(c.note||'')+(ld('about','')?'\nSobre mi negocio: '+ld('about','').slice(0,500):''));
+   const t=x.text.trim();if(!window.open('https://wa.me/'+c.tel+'?text='+E(t),'_blank')){try{navigator.clipboard.writeText(t)}catch{}alert('Mensaje copiado:\n\n'+t)}}
+  catch(err){alert('No pude armar el mensaje: '+err.message.slice(0,100))}
+  b.textContent='WhatsApp';
+ }
+ else if(z==='tp'){$('#t').value=(b.dataset.l==='e'?EST:PRE)[+id][1];$('#pro').classList.remove('on');$('#t').focus()}
+ else if(z==='ktasa'){try{const j=await fj('https://ve.dolarapi.com/v1/dolares'),o=j.find(x=>/oficial/i.test(x.fuente||x.nombre))||j[0];$('#kt').value=o.promedio;qcalc()}catch(err){alert('No pude traer la tasa: '+err.message.slice(0,80))}}
+ else if(z==='dpick')$('#df').click();
+ else if(z==='radd'){const n=$('#rn').value.trim(),p=$('#rp').value.trim();if(!n||!p)return;recs.push({id:Date.now(),n,p});sv('rec',recs);qv('rec')}
+ else if(z==='rlast'){const m=[...hist].reverse().find(x=>x.role==='user'&&!x.img);if(m){$('#rp').value=m.content.replace(/\n\[(Imágenes|Archivos)[^\]]*\]/g,'');$('#rn').focus()}}
+ else if(z==='rdel'){recs=recs.filter(r=>r.id!=id);sv('rec',recs);qv('rec')}
+ else if(z==='ruse'){const r=recs.find(x=>x.id==id),done={};$('#t').value=r.p.replace(/\{([^}]+)\}/g,(m,k)=>done[k]??(done[k]=prompt(k)||''));$('#pro').classList.remove('on');$('#t').focus()}
+ else if(z==='vgo')qrun('Verifica los datos de tu última respuesta.',qver);
+});
+$('#prb').addEventListener('change',e=>{const d=e.target.dataset,c=cli.find(x=>x.id==d.id);if(d.q==='cst'&&c){c.st=e.target.value;sv('cli',cli)}else if(d.q==='cfu'&&c){c.fu=e.target.value;sv('cli',cli)}});
+$('#prb').addEventListener('input',e=>{if(/^k[cmftb]|^kcm/.test(e.target.id||''))qcalc()});
+$('#lf').onchange=async e=>{
+ for(const f of e.target.files){
+  try{const t=(await readDoc(f)).slice(0,150000);lib2.push({id:Date.now()+Math.random(),name:f.name,pj:curpj||'',text:t});
+   try{localStorage.setItem('lib',JSON.stringify(lib2))}catch{lib2.pop();alert('Sin espacio en el teléfono. Borra algún documento.')}}
+  catch(x){alert('No pude leer '+f.name+': '+x.message)}
+ }
+ e.target.value='';qv('lib');
+};
+$('#df').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{qdata(await readDoc(f),f.name)}catch(x){alert('No pude leer el archivo: '+x.message)}e.target.value=''};
+
+/* ---------- Pro 2 ---------- */
+let mis=ld('mis',null),mem=ld('mem',[]),memOn=ld('memon',true),flw=ld('flw',[]),cta=ld('cta',[]),sim=null;
+MN.push(['mi','Misión','un objetivo grande, la app lo hace por pasos'],['me','Memoria','datos tuyos que la IA recuerda'],['ip','Investigación profunda','varias búsquedas y informe con fuentes'],['db','Debate y premortem','a favor, en contra y por qué fallaría'],['re','Reuniones y audios','acta y tareas desde una grabación'],['co','Contabilidad','fotos de recibos, ingresos y gastos'],['fa','Fábrica de pedidos','página 3D personalizada, cotización y mensaje'],['fl','Flujos','cadenas de pasos con un toque'],['ng','Simulador de negociación','practica con un cliente difícil']);
+const memX=()=>memOn&&mem.length?'\n\nMemoria del usuario (úsala solo si ayuda): '+mem.map(m=>m.t).join('; ').slice(0,1500):'';
+const jp=t=>JSON.parse(t.match(/\{[\s\S]*\}/)[0]);
+async function misRun(){
+ for(let i=0;i<mis.tasks.length;i++){const k=mis.tasks[i];if(k.out)continue;
+  status='Misión: tarea '+(i+1)+' de '+mis.tasks.length+' — '+k.t.slice(0,50);render();
+  try{const c=autocon?await useCons(k.t):'';
+   const x=await bookCall(null,'Misión general: '+mis.goal+'\n\nLo hecho hasta ahora:\n'+mis.tasks.slice(0,i).map((v,j)=>(j+1)+'. '+v.t+' → '+(v.out||'').slice(0,500)).join('\n')+'\n\nTarea actual: '+k.t+'\nEntrega el resultado concreto y útil, sin relleno.'+c);
+   k.out=x.text;sv('mis',mis)}
+  catch(e){throw new Error('La misión se detuvo en la tarea '+(i+1)+' ('+e.message.slice(0,80)+'). Entra a Pro → Misión y toca Continuar; el avance está guardado.')}
+ }
+ status='Armando el informe final…';render();
+ const x=await bookCall(null,'Misión: '+mis.goal+'\n\nResultados de las tareas:\n'+mis.tasks.map((v,j)=>'## '+(j+1)+'. '+v.t+'\n'+v.out.slice(0,2500)).join('\n\n')+'\n\nArma el informe final en un archivo .html bien maquetado: resumen ejecutivo, lo hecho por tarea, siguientes pasos y pendientes.');
+ mis.fin=1;sv('mis',mis);return{text:x.text,by:'Misión · '+x.by};
+}
+async function misNew(g){
+ status='Planificando la misión…';render();
+ const x=await bookCall('Eres un planificador. Responde SOLO JSON: {"tareas":["..."]} con 4 a 6 tareas concretas y ordenadas que una IA pueda hacer por escrito (investigar, redactar, calcular, planear) para lograr el objetivo.','Objetivo: '+g+(ld('about','')?'\nContexto: '+ld('about','').slice(0,600):''));
+ mis={id:Date.now(),goal:g,tasks:jp(x.text).tareas.slice(0,6).map(v=>({t:String(v)}))};sv('mis',mis);return misRun();
+}
+async function memLearn(){
+ const t=hist.filter(m=>!m.err&&!m.img).slice(-10).map(m=>(m.role==='user'?'Usuario: ':'IA: ')+m.content.slice(0,700)).join('\n');
+ if(!t)return 0;
+ const x=await bookCall('Responde SOLO JSON: {"datos":["..."]} con hasta 8 datos duraderos sobre el usuario o su negocio (precios, clientes, decisiones, metas, preferencias) que valga la pena recordar. Frases cortas. Nunca claves ni contraseñas.',t);
+ let n=0;(jp(x.text).datos||[]).forEach(v=>{v=String(v).trim();if(v&&!mem.some(m=>nz(m.t)===nz(v))){mem.push({id:Date.now()+Math.random(),t:v});n++}});sv('mem',mem);return n;
+}
+async function deep(q){
+ const ids=['tavily','brave','serper','jinasearch'].filter(conReady),use=ids.length?[ids[0]]:['wikipedia','openalex','crossref'].filter(conReady);
+ status='Planificando búsquedas…';render();
+ const p=await bookCall('Responde SOLO JSON: {"consultas":["..."]} con 5 a 6 consultas de búsqueda distintas y cortas (3 a 7 palabras) para investigar el tema a fondo.','Tema: '+q);
+ const qs=jp(p.text).consultas.slice(0,6);status='Buscando ('+qs.length+' consultas)…';render();
+ const res=(await Promise.all(qs.flatMap(c=>use.map(async id=>{try{return '['+CON[id].n+' · '+c+']\n'+String(await CON[id].run(c,(cons[id]||{}).key)).slice(0,1800)}catch(e){return ''}})))).filter(Boolean);
+ if(!res.length)throw new Error('Las búsquedas no devolvieron nada. Revisa Conectores.');
+ const urls=[...new Set((res.join('\n').match(/https?:\/\/[^\s)]+/g)||[]).filter(u=>!/youtu|facebook|instagram/.test(u)))].slice(0,3);
+ status='Leyendo '+urls.length+' páginas…';render();
+ const pg=(await Promise.all(urls.map(async u=>{try{const r=await fetch('https://r.jina.ai/'+u);return r.ok?'[Página '+u+']\n'+(await r.text()).slice(0,3000):''}catch{return ''}}))).filter(Boolean);
+ status='Escribiendo el informe…';render();
+ const x=await bookCall(null,'Tema: '+q+'\n\nMaterial recopilado:\n'+res.join('\n\n').slice(0,12000)+'\n\n'+pg.join('\n\n').slice(0,8000)+'\n\nEscribe un informe en un archivo .html con: resumen, hallazgos, datos firmes (varias fuentes) vs dudosos (una fuente o contradicciones) y fuentes con enlaces. No inventes nada que no esté en el material.');
+ return{text:x.text+(ids.length?'':'\n\nConsejo: activa Tavily o Brave en Conectores para búsquedas web reales.'),by:'Investigación · '+x.by}
+}
+async function debate(q){
+ status='Argumentando a favor y en contra…';render();
+ const [a,b]=await Promise.all([bookCall('Defiende con los mejores argumentos esta decisión. Sé concreto, con cifras si puedes.','Decisión: '+q),bookCall('Ataca esta decisión con los mejores argumentos en contra. Sé concreto, con riesgos reales.','Decisión: '+q)]);
+ status='Juzgando y haciendo el premortem…';render();
+ const j=await bookCall('Eres un juez imparcial y estratega. Entrega: 1) Veredicto (hazla / no la hagas / hazla con condiciones) y por qué. 2) Premortem: imagina que fracasó en 6 meses; da las 5 causas más probables con probabilidad y cómo prevenir cada una. 3) Qué validar primero con poco dinero.','Decisión: '+q+'\n\nA FAVOR:\n'+a.text.slice(0,3500)+'\n\nEN CONTRA:\n'+b.text.slice(0,3500));
+ return{text:'**A favor**\n'+a.text+'\n\n**En contra**\n'+b.text+'\n\n---\n'+j.text,by:'Debate · '+j.by}
+}
+async function reunion(f){
+ status='Transcribiendo…';render();
+ const t=/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|wav|ogg|mp4|webm|opus)$/i.test(f.name)?await transcribe(f):await readDoc(f);
+ status='Armando el acta…';render();
+ const x=await bookCall('Eres un secretario experto. Con la transcripción entrega: Resumen (5 líneas), Decisiones, Tareas (quién y para cuándo) y Temas pendientes. En el idioma de la reunión.',t.slice(0,14000));
+ let n=0;
+ try{const y=await bookCall('Hoy es '+today()+'. Responde SOLO JSON: {"tareas":[{"t":"...","fecha":"AAAA-MM-DD o vacío"}]} con las tareas accionables del acta.',x.text);
+  jp(y.text).tareas.slice(0,10).forEach(k=>{if(k.t){goals.push({id:Date.now()+Math.random(),t:String(k.t),d:/^\d{4}-\d\d-\d\d$/.test(k.fecha||'')?k.fecha:'',done:false});n++}});sv('goals',goals);zbadge()}catch(e){}
+ return{text:x.text+(n?'\n\n'+n+' tareas pasaron a tus metas (Más → Metas).':''),by:'Acta · '+x.by}
+}
+const cm=()=>today().slice(0,7);
+function ctaS(){
+ const S={};cta.filter(c=>c.f.startsWith(cm())).forEach(c=>{const k=c.mon||'USD';S[k]=S[k]||{i:0,g:0,cat:{}};if(c.tipo==='ingreso')S[k].i+=c.m;else{S[k].g+=c.m;S[k].cat[c.cat||'Otros']=(S[k].cat[c.cat||'Otros']||0)+c.m}});
+ return Object.entries(S).map(([k,v])=>'<div class="pv"><b>'+cm()+' · '+k+'</b>Ingresos: '+v.i.toFixed(2)+'<br>Gastos: '+v.g.toFixed(2)+'<br><b style="color:var(--ac)">Ganancia real: '+(v.i-v.g).toFixed(2)+'</b><small style="color:var(--mu)">'+Object.entries(v.cat).sort((a,b)=>b[1]-a[1]).map(([c,m])=>esc(c)+': '+m.toFixed(2)).join(' · ')+'</small></div>').join('')||'<div class="pv" style="color:var(--mu)">Aún no hay movimientos este mes.</div>';
+}
+async function fabrica(o){
+ status='Creando la página…';render();
+ const x=await route([{role:'user',content:'Crea UN solo archivo .html autónomo (nombre pagina-'+slug(o.n)+'.html) con una experiencia 3D animada tipo "'+o.k+'" usando Three.js desde https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js. Dedicada a '+o.n+'. Ocasión: '+o.d+'. Debe mostrar este mensaje con animación suave de aparición: "'+o.m+'". Colores: '+o.c+'. Debe verse bien en celular, con rotación táctil y sin otras dependencias. Después del archivo escribe: 1) una cotización breve para '+(o.t||'el cliente')+' por $'+(o.p||'—')+' USD con lo que incluye, y 2) el mensaje de WhatsApp para entregarla.'}],undefined,'código');
+ return{text:x.text,by:'Fábrica · '+x.by}
+}
+async function runFlow(f,inp){
+ let prev='',by='';
+ for(let i=0;i<f.steps.length;i++){status='Flujo: paso '+(i+1)+' de '+f.steps.length;render();
+  const st=f.steps[i],x=await bookCall(null,st.replace(/\{entrada\}/g,inp).replace(/\{prev\}/g,prev.slice(0,8000))+(i===0&&!/\{entrada\}/.test(st)?'\n\nEntrada: '+inp:''));prev=x.text;by=x.by}
+ return{text:prev,by:'Flujo '+f.n+' · '+by};
+}
+const SIMS='Eres un cliente difícil y realista (Venezuela). Compras solo si te convencen: pones objeciones de precio, desconfianza y comparas con la competencia. Respuestas cortas (1 a 3 frases) como en WhatsApp. No ayudes al vendedor ni salgas del personaje. Escenario: ';
+const simH=()=>'<div class="pv"><b>'+esc(sim.sc)+'</b><div class="pvx" style="max-height:300px">'+sim.msgs.map(m=>'<p style="margin:6px 0"><b>'+(m.role==='user'?'Tú':'Cliente')+':</b> '+esc(m.content)+'</p>').join('')+'</div><textarea id="qa" rows="2" placeholder="Tu respuesta como vendedor"></textarea><div class="row"><button class="p" data-q="xss">Enviar</button><button data-q="xse">Terminar y calificar</button></div></div>';
+function qv2(v){
+ const D='color:var(--mu);font-size:12px',ta=(ph,r)=>'<textarea id="qa" rows="'+(r||3)+'" placeholder="'+ph+'"></textarea>';
+ if(v==='mi')return(mis&&!mis.fin?'<div class="pv"><b>Misión en curso</b>'+esc(mis.goal)+'<span style="'+D+'">'+mis.tasks.filter(k=>k.out).length+' de '+mis.tasks.length+' tareas listas</span><button class="p" data-q="xmc">Continuar</button><button data-q="xmd">Descartar</button></div>':'')+'<div class="pv"><span style="'+D+'">Escribe un objetivo grande. La app lo parte en tareas, las hace una por una (con búsqueda web si la tienes activa), guarda el avance y te da un informe. Gasta varias llamadas de tus IAs.</span>'+ta('Ej: Montar mi tienda de estampados con camisas y tazas')+'<button class="p" data-q="xmgo">Empezar misión</button></div>';
+ if(v==='me')return'<div class="pv"><span style="'+D+'">Datos que la IA tendrá en cuenta en todas tus respuestas. Se guardan en este teléfono y se envían a la IA que responda. No pongas claves.</span><button data-q="xmt">Memoria: '+(memOn?'activada':'desactivada')+'</button><button class="p" data-q="xml">Aprender de este chat</button>'+IN('ma','Agregar un dato a mano')+'<button data-q="xma">Agregar</button></div>'+mem.map(m=>'<div class="pv"><div class="row"><span style="flex:1">'+esc(m.t)+'</span><button data-q="xmx" data-id="'+m.id+'">✕</button></div></div>').join('');
+ if(v==='ip')return'<div class="pv"><span style="'+D+'">Hace de 5 a 6 búsquedas, lee páginas y entrega un informe con datos firmes, dudosos y fuentes.</span>'+ta('Tema a investigar')+'<button class="p" data-q="xip">Investigar a fondo</button></div>';
+ if(v==='db')return'<div class="pv"><span style="'+D+'">Una IA defiende tu decisión, otra la ataca, y un juez da veredicto y un premortem de por qué fallaría.</span>'+ta('Tu decisión o plan. Ej: Subir mis precios a 25 USD')+'<button class="p" data-q="xdb">Debatir</button></div>';
+ if(v==='re')return'<div class="pv"><span style="'+D+'">Sube un audio, video o texto de la reunión. Las tareas pasan a tus metas. Para audio necesitas Groq con clave.</span><button class="p" data-q="xrp">Elegir archivo</button></div>';
+ if(v==='co')return'<div class="pv"><button class="p" data-q="xcf">Foto de recibo o comprobante</button><span style="'+D+'">Necesita una IA con "Acepta imágenes" (ej. Gemini).</span></div><div class="pv"><b>Anotar a mano</b><select id="yp"><option>gasto</option><option>ingreso</option></select>'+IN('ym','Monto',1)+'<select id="yo"><option>USD</option><option>Bs</option></select>'+IN('yc','Concepto')+IN('yg','Categoría (ej: material, publicidad)')+'<button data-q="xca">Anotar</button></div>'+ctaS()+cta.slice(-15).reverse().map(c=>'<div class="pv"><div class="row"><span style="flex:1;font-size:13px">'+esc(c.f+' · '+c.tipo+' · '+c.m+' '+(c.mon||'')+' · '+(c.c||''))+'</span><button data-q="xcx" data-id="'+c.id+'">✕</button></div></div>').join('');
+ if(v==='fa')return'<div class="pv"><span style="'+D+'">Llena el pedido y obtienes la página 3D personalizada, la cotización y el mensaje para el cliente.</span>'+IN('wn','Para quién (nombre)')+IN('wd','Ocasión o fecha especial')+IN('wm','Mensaje que debe aparecer')+IN('wc','Colores (ej: rosa y dorado)')+'<select id="wk"><option>galaxia de estrellas</option><option>corazón de partículas</option><option>lluvia de pétalos</option></select>'+IN('wt','Nombre del cliente que paga')+IN('wp','Precio en USD',1)+'<button class="p" data-q="xfab">Crear pedido</button></div>';
+ if(v==='fl')return'<div class="pv"><b>Nuevo flujo</b>'+IN('un','Nombre del botón')+'<textarea id="us" rows="4" placeholder="Un paso por línea. Usa {entrada} y {prev} (lo del paso anterior).&#10;Investiga {entrada}&#10;Redacta un resumen de: {prev}&#10;Revisa y corrige: {prev}"></textarea><button class="p" data-q="xfa">Guardar</button></div>'+flw.map(f=>'<div class="pv"><div class="row"><button class="p" data-q="xfr" data-id="'+f.id+'" style="flex:1">'+esc(f.n)+' ('+f.steps.length+' pasos)</button><button data-q="xfx" data-id="'+f.id+'">✕</button></div></div>').join('');
+ if(v==='ng')return sim?simH():'<div class="pv"><span style="'+D+'">La IA hace de cliente difícil. Practicas y al final te califica.</span>'+IN('sc','Qué vendes y a quién')+'<button class="p" data-q="xst">Empezar práctica</button></div>';
+ return qv3(v);
+}
+$('#prb').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-q]');if(!b||b.dataset.q[0]!=='x')return;
+ const z=b.dataset.q,id=b.dataset.id,qa=()=>($('#qa')||{value:''}).value.trim(),iv=i=>($('#'+i)||{value:''}).value.trim();
+ if(z==='xmgo'){const g=qa();if(g)qrun('Misión: '+g,()=>misNew(g))}
+ else if(z==='xmc')qrun('Continuar misión: '+mis.goal,misRun);
+ else if(z==='xmd'){mis=null;sv('mis',mis);qv('mi')}
+ else if(z==='xmt'){memOn=!memOn;sv('memon',memOn);qv('me')}
+ else if(z==='xml'){b.textContent='Aprendiendo…';try{const n=await memLearn();alert(n+' datos nuevos guardados')}catch(err){alert('No pude aprender: '+err.message.slice(0,100))}qv('me')}
+ else if(z==='xma'){const t=iv('ma');if(t){mem.push({id:Date.now(),t});sv('mem',mem);qv('me')}}
+ else if(z==='xmx'){mem=mem.filter(m=>m.id!=id);sv('mem',mem);qv('me')}
+ else if(z==='xip'){const q=qa();if(q)qrun('Investiga a fondo: '+q,()=>deep(q))}
+ else if(z==='xdb'){const q=qa();if(q)qrun('Debate esta decisión: '+q,()=>debate(q))}
+ else if(z==='xrp')$('#rf').click();
+ else if(z==='xcf')$('#cf').click();
+ else if(z==='xca'){const m=parseFloat(iv('ym').replace(',','.'));if(!m)return;cta.push({id:Date.now(),f:today(),tipo:iv('yp'),m,mon:iv('yo'),c:iv('yc'),cat:iv('yg')});sv('cta',cta);qv('co')}
+ else if(z==='xcx'){cta=cta.filter(c=>c.id!=id);sv('cta',cta);qv('co')}
+ else if(z==='xfab'){const o={n:iv('wn'),d:iv('wd'),m:iv('wm'),c:iv('wc'),k:iv('wk'),t:iv('wt'),p:iv('wp')};if(!o.n||!o.m){alert('Pon al menos el nombre y el mensaje');return}qrun('Pedido: página '+o.k+' para '+o.n,()=>fabrica(o))}
+ else if(z==='xfa'){const n=iv('un'),st=iv('us').split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!st.length)return;flw.push({id:Date.now(),n,steps:st});sv('flw',flw);qv('fl')}
+ else if(z==='xfx'){flw=flw.filter(f=>f.id!=id);sv('flw',flw);qv('fl')}
+ else if(z==='xfr'){const f=flw.find(x=>x.id==id),inp=prompt('Entrada para «'+f.n+'»')||'';qrun('Flujo «'+f.n+'»: '+inp,()=>runFlow(f,inp))}
+ else if(z==='xst'){
+  const sc=iv('sc');if(!sc)return;b.textContent='Preparando al cliente…';
+  try{sim={sc,msgs:[{role:'user',content:'Hola, buenas, ¿en qué te puedo ayudar?'}]};const r=await route(sim.msgs,SIMS+sc,'redacción');sim.msgs.push({role:'assistant',content:r.text})}catch(err){alert(err.message.slice(0,120));sim=null}
+  qv('ng');
+ }
+ else if(z==='xss'&&sim){
+  const t=qa();if(!t)return;sim.msgs.push({role:'user',content:t});b.textContent='…';
+  try{const r=await route(sim.msgs,SIMS+sim.sc,'redacción');sim.msgs.push({role:'assistant',content:r.text})}catch(err){alert(err.message.slice(0,120));sim.msgs.pop()}
+  qv('ng');
+ }
+ else if(z==='xse'&&sim){
+  const tr=sim.msgs.map(m=>(m.role==='user'?'Vendedor: ':'Cliente: ')+m.content).join('\n'),sc=sim.sc;sim=null;
+  qrun('Califica mi práctica de negociación.',async()=>{const x=await bookCall('Eres un coach de ventas. Califica al vendedor de 1 a 10 y explica: qué hizo bien, dónde falló, qué objeciones no resolvió y 3 frases mejores que pudo usar.','Escenario: '+sc+'\n\n'+tr);return{text:x.text,by:'Coach · '+x.by}});
+ }
+});
+$('#rf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)qrun('Acta de la reunión: '+f.name,()=>reunion(f))};
+$('#cf').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;const bt=document.querySelector('[data-q="xcf"]');if(bt)bt.textContent='Leyendo…';
+ try{
+  const d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+  const r=await route([{role:'user',content:'Hoy es '+today()+'. Lee este recibo o comprobante. Responde SOLO JSON: {"fecha":"AAAA-MM-DD","tipo":"ingreso o gasto","monto":0,"moneda":"USD o Bs","concepto":"...","categoria":"..."}. Si es un pago que yo recibí es ingreso; si pagué yo, gasto.',atts:[{type:f.type,data:d,name:f.name}]}],'Eres un lector de comprobantes. Respondes solo JSON.');
+  const o=jp(r.text),m=parseFloat(String(o.monto).replace(',','.'));
+  if(m&&confirm('Anotar: '+o.tipo+' de '+m+' '+(o.moneda||'')+' — '+(o.concepto||'')+'?')){cta.push({id:Date.now(),f:/^\d{4}-\d\d-\d\d$/.test(o.fecha||'')?o.fecha:today(),tipo:/ingreso/i.test(o.tipo)?'ingreso':'gasto',m,mon:/bs/i.test(o.moneda||'')?'Bs':'USD',c:o.concepto||'',cat:o.categoria||''});sv('cta',cta)}
+ }catch(x){alert('No pude leer el comprobante: '+x.message.slice(0,120))}
+ qv('co');
+};
+
+/* ---------- Pro 3: para ganar dinero + versiones ---------- */
+let vers=ld('vers',[]),cal=ld('cal',null),calDay=0,zimgs=[],zsel='';
+MN.push(['cu','Curso o ebook para vender','ebook por capítulos, página de venta y textos'],['br','Marca completa','nombre, logo, colores, bio y hoja de marca'],['cal','Calendario de contenido','30 días de posts y qué publicar hoy'],['ti','Mini tienda web','catálogo con carrito y pedido por WhatsApp'],['ep','Laboratorio de estampados','8 variaciones y mockup en camisa, taza o gorra'],['vv','Taller de versiones','historial de tus archivos y cambios parciales'],['vf','Voz y fondos','narración con ElevenLabs y quitar fondo de imágenes'],['pb','Publicar con enlace','tus páginas y tiendas en internet, con enlace real'],['po','Posts y carruseles','imágenes listas para Instagram o TikTok con tu marca'],['vd','Video corto','escenas con texto y voz, listo para reels']);
+function zvs(t){
+ if(!t)return;let n=0;
+ t.replace(/```file:([^\n]+)\n([\s\S]*?)```/g,(m,nm,b)=>{nm=nm.trim();if(!/\.(html?|svg|md|txt|css|js|json)$/i.test(nm)||b.length<200)return;const l=vers.filter(v=>v.n===nm);if(l.length&&l[l.length-1].x===b)return;vers.push({id:Date.now()+Math.random(),n:nm,ts:Date.now(),x:b});n++});
+ if(!n)return;
+ [...new Set(vers.map(v=>v.n))].forEach(nm=>{const l=vers.filter(v=>v.n===nm);if(l.length>8)l.slice(0,l.length-8).forEach(v=>vers.splice(vers.indexOf(v),1))});
+ let tot=vers.reduce((a,v)=>a+v.x.length,0);while(tot>1.6e6&&vers.length>1)tot-=vers.shift().x.length;
+ try{localStorage.setItem('vers',JSON.stringify(vers))}catch{vers.splice(0,Math.ceil(vers.length/2));try{localStorage.setItem('vers',JSON.stringify(vers))}catch{}}
+}
+async function zcurso(t,a,p){
+ if(busy)return;$('#pro').classList.remove('on');busy=true;hist.push({role:'user',content:'Curso o ebook para vender: '+t});render();
+ try{
+  await runBook('Escribe un libro práctico de 8 capítulos sobre: '+t+'. Público: '+(a||'principiantes')+'. Incluye ejercicios al final de cada capítulo.');
+  status='Armando la página de venta…';render();
+  const x=await bookCall(null,'Producto: ebook "'+t+'" para '+(a||'principiantes')+(p?', precio '+p+' USD':'')+'.\n\nEntrega: 1) un archivo pagina-venta.html (página de venta para móvil: título, problema, qué aprenderás, para quién es, precio, garantía, preguntas frecuentes y botón de WhatsApp con enlace https://wa.me/ para completar mi número), 2) 3 textos para anunciarlo en redes, 3) un mensaje de WhatsApp para vender.');
+  hist.push({role:'assistant',content:x.text,by:'Venta · '+x.by});zvs(x.text);
+ }catch(e){hist.push({err:1,role:'assistant',content:e.message})}
+ busy=false;status='';saveChats();render();
+}
+async function zcal(neg,obj){
+ const items=[];
+ for(const r of [[1,15],[16,30]]){
+  const x=await bookCall('Eres un estratega de contenido para redes. Responde SOLO JSON: {"dias":[{"f":"formato (foto, reel, historia o carrusel)","t":"texto del post, máx 40 palabras","i":"idea de la imagen o video en una línea","h":"3 a 5 hashtags"}]} con exactamente 15 posts variados (educar, vender, prueba social, cercanía), en español.','Negocio: '+neg+'\nObjetivo: '+obj+'\nDías '+r[0]+' a '+r[1]+' del plan de 30.'+(items.length?'\nYa hechos (no repitas): '+items.slice(-6).map(v=>v.t.slice(0,40)).join(' | '):''));
+  jp(x.text).dias.slice(0,15).forEach(v=>items.push({f:String(v.f||''),t:String(v.t||''),i:String(v.i||''),h:String(v.h||'')}));
+ }
+ return items;
+}
+function zshop(nm,tel,rows,tasa){
+ const P=rows.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(r=>r[0]&&parseFloat(r[1])).map(r=>({n:r[0],p:parseFloat(r[1]),d:r[2]||'',i:/^https:/.test(r[3]||'')?r[3]:''}));
+ return String.raw`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(nm)}</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#13151b;color:#ebe8e1;padding:16px 16px 90px}h1{margin:0 0 14px}#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.c{background:#1d2129;border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start}.c img,.e{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#262b36;display:grid;place-items:center;font-size:40px}small{color:#8e95a6}span{color:#5fd4b0;font-weight:700}.q{display:flex;gap:10px;align-items:center}.q button{width:34px;height:34px;border-radius:8px;border:0;background:#262b36;color:#fff;font-size:18px}#b{position:fixed;left:16px;right:16px;bottom:16px;padding:14px;border:0;border-radius:12px;background:#5fd4b0;color:#08201a;font-weight:700;font-size:16px}#b:disabled{background:#303644;color:#8e95a6}</style></head><body><h1>${esc(nm)}</h1><div id="g"></div><button id="b" onclick="s()"></button><script>const P=${JSON.stringify(P).replace(/</g,'\\u003c')},T=${JSON.stringify(tel.replace(/\D/g,''))},R=${+tasa||0},N=${JSON.stringify(nm).replace(/</g,'\\u003c')},c={},f=n=>'$'+n.toFixed(2),e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function r(){document.getElementById('g').innerHTML=P.map((p,i)=>'<div class="c">'+(p.i?'<img src="'+p.i+'" alt="">':'<div class="e">🛍️</div>')+'<b>'+e(p.n)+'</b><small>'+e(p.d)+'</small><span>'+f(p.p)+(R?' · Bs '+(p.p*R).toFixed(2):'')+'</span><div class="q"><button onclick="m('+i+',-1)">−</button><i>'+(c[i]||0)+'</i><button onclick="m('+i+',1)">+</button></div></div>').join('');const t=P.reduce((a,p,i)=>a+p.p*(c[i]||0),0),n=Object.values(c).reduce((a,b)=>a+b,0),b=document.getElementById('b');b.textContent=n?'Pedir por WhatsApp · '+f(t)+(R?' (Bs '+(t*R).toFixed(2)+')':''):'Elige tus productos';b.disabled=!n}
+function m(i,d){c[i]=Math.max(0,(c[i]||0)+d);r()}
+function s(){const l=P.map((p,i)=>c[i]?'• '+c[i]+' x '+p.n+' ('+f(p.p*c[i])+')':'').filter(Boolean),t=P.reduce((a,p,i)=>a+p.p*(c[i]||0),0);open('https://wa.me/'+T+'?text='+encodeURIComponent('Hola, quiero hacer este pedido en '+N+':\n'+l.join('\n')+'\nTotal: '+f(t)))}
+r()${'<'+'/script>'}</body></html>`;
+}
+function zopen(name,text){$('#pro').classList.remove('on');curpv={name,text};$('#pth').value='';$('#pvn').textContent=name;$('#fr').srcdoc=text;$('#pvw').classList.add('on')}
+function zdraw(){
+ const cv=$('#vcv'),x=cv.getContext('2d'),k=$('#vk').value,col=$('#vl').value;
+ const draw=im=>{x.clearRect(0,0,400,400);x.fillStyle='#e9ecef';x.fillRect(0,0,400,400);x.fillStyle=col;x.strokeStyle='#0003';x.lineWidth=3;
+  if(k==='camisa'){x.beginPath();[[120,60],[160,60],[200,82],[240,60],[280,60],[360,110],[320,170],[290,150],[290,350],[110,350],[110,150],[80,170],[40,110]].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.stroke();x.drawImage(im,140,120,120,120)}
+  else if(k==='taza'){x.fillRect(110,120,160,170);x.strokeRect(110,120,160,170);x.lineWidth=16;x.strokeStyle=col;x.beginPath();x.arc(285,205,34,-1.3,1.3);x.stroke();x.drawImage(im,130,150,120,110)}
+  else{x.beginPath();x.arc(200,230,110,Math.PI,0);x.closePath();x.fill();x.stroke();x.beginPath();x.ellipse(200,232,150,26,0,0,Math.PI*2);x.fill();x.stroke();x.drawImage(im,165,150,70,60)}};
+ const im=new Image();im.crossOrigin='anonymous';im.onload=()=>draw(im);im.onerror=()=>{const j=new Image();j.onload=()=>draw(j);j.src=zsel};im.src=zsel;
+}
+const zcals=()=>{const n=Math.max(1,Math.min(30,Math.floor((new Date(today())-new Date(cal.start))/864e5)+1)),d=calDay||n,it=cal.items[d-1]||{f:'',t:'',i:'',h:''};
+ return '<div class="pv"><b>'+(d===n?'Hoy · día '+d:'Día '+d)+' · '+esc(it.f)+(cal.done[d]?' ✅':'')+'</b><span>'+esc(it.t)+'</span><span style="color:var(--mu);font-size:13px">Imagen: '+esc(it.i)+'<br>'+esc(it.h)+'</span><div class="row"><button class="p" data-q="zcc" data-id="'+d+'">Copiar</button><button data-q="zck" data-id="'+d+'">'+(cal.done[d]?'Desmarcar':'Ya publiqué')+'</button>'+(calDay?'<button data-q="zch">Ir a hoy</button>':'')+'</div></div><div class="pv">'+cal.items.map((v,i)=>'<div class="row"><span style="flex:1;font-size:13px;'+(cal.done[i+1]?'color:var(--mu);text-decoration:line-through':'')+'">'+(i+1)+'. '+esc(v.f)+' — '+esc(v.t.slice(0,45))+'</span><button data-q="zcv" data-id="'+(i+1)+'">Ver</button></div>').join('')+'<button data-q="zcn">Crear un plan nuevo</button></div>'};
+function qv3(v){
+ const D='color:var(--mu);font-size:12px';
+ if(v==='cu')return'<div class="pv"><span style="'+D+'">Arma un ebook de 8 capítulos (por partes, con avance guardado) y después la página de venta, 3 textos para redes y un mensaje de WhatsApp.</span>'+IN('vt','Tema del ebook o curso')+IN('va','Para quién (ej: principiantes, emprendedores)')+IN('vp','Precio en USD (opcional)',1)+'<button class="p" data-q="zcu">Crear paquete</button></div>';
+ if(v==='br')return'<div class="pv"><span style="'+D+'">Hoja de marca en un archivo imprimible: nombre, eslogan, paleta, tipografías, logo en SVG y bio para redes.</span>'+IN('vb','Tu negocio o idea')+IN('vo','Público al que le vendes')+IN('ve','Estilo (ej: moderno, cálido, elegante)')+'<button class="p" data-q="zbr">Crear marca</button></div>';
+ if(v==='cal')return cal?zcals():'<div class="pv"><span style="'+D+'">Plan de 30 días de posts. Cada día te muestra qué publicar hoy. Hace 2 llamadas a la IA.</span>'+IN('vc','Tu negocio o producto')+IN('vg','Objetivo (ej: conseguir 10 clientes)')+'<button class="p" data-q="zcg">Crear plan de 30 días</button></div>';
+ if(v==='ti')return'<div class="pv"><span style="'+D+'">Crea una tienda en un solo archivo .html, con carrito y pedido por WhatsApp. Sin IA y sin hosting: la compartes como archivo.</span>'+IN('vn','Nombre de la tienda')+IN('vw','Tu WhatsApp con código, ej: 584121234567',1)+IN('vx','Tasa Bs por USD (opcional)',1)+'<textarea id="vr" rows="6" placeholder="Un producto por línea:&#10;Nombre | precio USD | descripción | enlace https de la foto (opcional)&#10;Camisa 3D | 12 | Algodón, tallas S-XL"></textarea><button class="p" data-q="zti">Crear tienda</button></div>';
+ if(v==='ep')return'<div class="pv"><span style="'+D+'">Escribe la idea y salen 8 variaciones. Toca una para verla en camisa, taza o gorra.</span>'+IN('vq','Idea (ej: lobo geométrico, colores neón)')+'<select id="vs"><option value="vec">Estampado / vector</option><option value="logo">Logo</option><option value="anime">Anime</option><option value="real">Realista</option></select><button class="p" data-q="zeg">Generar 8 variaciones</button></div><div id="vgrid"></div><div class="pv" id="vmk" style="display:none"><select id="vk"><option value="camisa">Camisa</option><option value="taza">Taza</option><option value="gorra">Gorra</option></select><input id="vl" type="color" value="#ffffff"><canvas id="vcv" width="400" height="400" style="width:100%;border-radius:10px"></canvas><div class="row"><button class="p" data-q="zed">Descargar mockup</button><button data-q="zeo">Abrir diseño</button></div></div>';
+ if(v==='pb')return`<div class="pv"><b>Publicar con enlace (GitHub Pages)</b><span style="${D}">Cada archivo .html que te entregue la IA tiene un botón <b>Publicar</b>. Se sube a tu GitHub y te da un enlace público para mandar por WhatsApp.</span><span style="${D}"><b>Una sola vez:</b> en github.com → tu foto → Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token. Marca solo <b>public_repo</b>, ponle vencimiento (90 días) y cópialo. Luego, en Conectores → GitHub Pages, escribe <b>tuusuario|el_token</b> y toca Probar.</span><span style="${D}">Ojo: lo publicado es público. No subas datos privados.</span></div>`+(pubs.length?pubs.map((x,i)=>`<div class="pv"><b>${esc(x.s)}</b><span style="${D}">${esc(x.u)} · ${esc(x.d)}</span><div class="row"><button class="p" data-q="zql" data-id="${i}">Copiar enlace</button><button data-q="zqx" data-id="${i}">Quitar de la lista</button></div></div>`).join(''):`<div class="pv"><span style="${D}">Todavía no has publicado nada.</span></div>`);
+ if(v==='po')return`<div class="pv"><b>Posts y carruseles</b><span style="${D}">Escribes el tema y la IA hace el texto; la app dibuja las imágenes listas para Instagram o TikTok, con tus colores y tu marca.</span><textarea id="qpt" rows="3" placeholder="Tema (ej: 5 errores al vender estampados por WhatsApp)"></textarea>${IN('qpb','Tu marca o usuario (opcional)')}<select id="qpn"><option value="5">5 imágenes</option><option value="3">3 imágenes</option><option value="4">4 imágenes</option><option value="6">6 imágenes</option><option value="8">8 imágenes</option></select><select id="qpf"><option value="1080x1350">Vertical 4:5 (Instagram)</option><option value="1080x1080">Cuadrado</option><option value="1080x1920">Historia / TikTok 9:16</option></select><select id="qps"><option value="oscuro">Estilo oscuro</option><option value="claro">Estilo claro</option><option value="neon">Estilo neón</option><option value="calido">Estilo cálido</option><option value="verde">Estilo verde</option></select><button class="p" data-q="zqg">Crear carrusel</button></div><div class="pv" id="qpo" style="display:none"></div>`;
+ if(v==='vd')return`<div class="pv"><b>Video corto vertical</b><span style="${D}">La IA escribe el guion, y la app arma un video de escenas con texto animado (y voz si quieres). Se graba en tiempo real: un video de 30 segundos tarda 30 segundos. Mantén la app abierta y la pantalla encendida.</span><textarea id="qvt" rows="3" placeholder="Tema (ej: por qué mi tienda de estampados es distinta)"></textarea>${IN('qvb','Tu marca o usuario (opcional)')}<select id="qvn"><option value="5">5 escenas</option><option value="3">3 escenas</option><option value="4">4 escenas</option><option value="6">6 escenas</option><option value="8">8 escenas</option></select><select id="qvs"><option value="oscuro">Estilo oscuro</option><option value="claro">Estilo claro</option><option value="neon">Estilo neón</option><option value="calido">Estilo cálido</option><option value="verde">Estilo verde</option></select><select id="qvv"><option value="">Sin voz</option><option value="21m00Tcm4TlvDq8ikWAM">Voz Rachel (ElevenLabs)</option><option value="pNInz6obpgDQGcFmaJgB">Voz Adam (ElevenLabs)</option><option value="EXAVITQu4vr4xnSDxMaL">Voz Bella (ElevenLabs)</option><option value="TxGEqnHWrfWFTfGW9XjX">Voz Josh (ElevenLabs)</option></select><span style="${D}">Imágenes de fondo (opcional, se reparten entre las escenas):</span><input id="qvi" type="file" accept="image/*" multiple><button class="p" data-q="zqv">Crear video</button></div><div class="pv" id="qvo" style="display:none"></div>`;
+ if(v==='vf')return`<div class="pv"><b>Voz (ElevenLabs)</b><span style="${D}">Convierte un texto en audio narrado (mp3). Gasta créditos de tu cuenta de ElevenLabs (1 por letra). Pon tu clave en Conectores.</span><textarea id="vtx" rows="5" placeholder="Texto a narrar (máximo 2.500 letras)"></textarea><select id="vvz"><option value="21m00Tcm4TlvDq8ikWAM">Rachel</option><option value="pNInz6obpgDQGcFmaJgB">Adam</option><option value="EXAVITQu4vr4xnSDxMaL">Bella</option><option value="TxGEqnHWrfWFTfGW9XjX">Josh</option></select><div class="row"><button data-q="zvl">Cargar mis voces</button><button class="p" data-q="zvv">Crear audio</button></div></div><div class="pv"><b>Quitar fondo (Remove.bg)</b><span style="${D}">Elige una imagen (hasta 12 MB) y te devuelve un PNG con fondo transparente. Pon tu clave en Conectores.</span><input id="vbf" type="file" accept="image/*"><button class="p" data-q="zvb">Quitar fondo</button></div><div class="pv" id="vfo" style="display:none"></div>`;
+ if(v==='vv'){
+  const ns=[...new Set(vers.map(x=>x.n))];
+  return'<div class="pv"><span style="'+D+'">Guarda sola las últimas 8 versiones de cada archivo que te entregue la IA. Con "Cambiar solo…" pides un ajuste sin perder lo que ya funciona.</span></div>'+(ns.map(n=>'<div class="pv"><b>'+esc(n)+'</b>'+vers.filter(x=>x.n===n).map((x,i,a)=>{const pv=a[i-1],df=pv?(()=>{const A=new Set(pv.x.split('\n')),B=new Set(x.x.split('\n'));return' · +'+[...B].filter(l=>!A.has(l)).length+' −'+[...A].filter(l=>!B.has(l)).length+' líneas'})():'';return{h:'<div style="font-size:13px;color:var(--mu)">'+new Date(x.ts).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})+' · '+Math.round(x.x.length/1000)+'k'+df+'</div><div class="row"><button data-q="zvv" data-id="'+x.id+'">Ver</button><button data-q="zvc" data-id="'+x.id+'">Cambiar solo…</button><button data-q="zvg" data-id="'+x.id+'">Guardar</button><button data-q="zvx" data-id="'+x.id+'">✕</button></div>',ts:x.ts}}).reverse().map(o=>o.h).join('')+'</div>').join('')||'<div class="pv" style="color:var(--mu)">Aún no hay archivos guardados. Pídele a la IA una página o documento y aparecerá aquí.</div>');
+ }
+ return'';
+}
+$('#prb').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-q]');if(!b||b.dataset.q[0]!=='z')return;
+ const z=b.dataset.q,id=b.dataset.id,iv=i=>($('#'+i)||{value:''}).value.trim();
+ if(z[1]==='q'){qRun(z,b,id);return}
+ if(z==='zvl'||z==='zvv'||z==='zvb'||z==='zvd'){vfRun(z,b);return}
+ if(z==='zcu'){const t=iv('vt');if(t)zcurso(t,iv('va'),iv('vp'))}
+ else if(z==='zbr'){const n=iv('vb');if(!n)return;qrun('Marca completa para: '+n,async()=>{status='Creando la marca…';render();const x=await route([{role:'user',content:'Crea una hoja de marca como UN solo archivo .html imprimible (hoja-de-marca.html) para este negocio: '+n+'. Público: '+(iv('vo')||'general')+'. Estilo: '+(iv('ve')||'moderno')+'. Incluye: 3 opciones de nombre y cuál elegir, eslogan, paleta de 5 colores en cuadros con su código HEX, 2 tipografías de Google Fonts (con fuente de respaldo), un logo vectorial en SVG inline simple, bio para Instagram y WhatsApp, voz de marca y 5 ejemplos de uso.'}],undefined,'código');return{text:x.text,by:'Marca · '+x.by}})}
+ else if(z==='zcg'){const n=iv('vc');if(!n)return;b.textContent='Creando 30 días…';try{cal={start:today(),items:await zcal(n,iv('vg')||'conseguir clientes'),done:{}};sv('cal',cal);calDay=0}catch(err){alert('No pude crear el plan: '+err.message.slice(0,100))}qv('cal')}
+ else if(z==='zcc'){const it=cal.items[id-1];try{await navigator.clipboard.writeText(it.t+'\n\n'+it.h);b.textContent='Copiado'}catch{alert(it.t+'\n\n'+it.h)}}
+ else if(z==='zck'){cal.done[id]=!cal.done[id];sv('cal',cal);qv('cal')}
+ else if(z==='zcv'){calDay=+id;qv('cal')}
+ else if(z==='zch'){calDay=0;qv('cal')}
+ else if(z==='zcn'&&confirm('¿Borrar este plan?')){cal=null;sv('cal',cal);qv('cal')}
+ else if(z==='zti'){const n=iv('vn'),w=iv('vw'),r=iv('vr');if(!n||!w||!r){alert('Falta el nombre, el WhatsApp o los productos');return}const h=zshop(n,w,r,iv('vx'));if(!h.includes('"n":')){alert('No entendí los productos. Usa: Nombre | precio');return}zopen('tienda-'+slug(n)+'.html',h)}
+ else if(z==='zeg'){const q=iv('vq');if(!q)return;zimgs=[];for(let i=0;i<8;i++)zimgs.push('https://image.pollinations.ai/prompt/'+E(q+', '+IMS[iv('vs')])+'?nologo=true&width=512&height=512&seed='+Math.floor(Math.random()*1e6));$('#vgrid').innerHTML=zimgs.map((u,i)=>'<img data-q="zes" data-id="'+i+'" src="'+u+'" alt="" style="width:48%;border-radius:8px;margin:1%;background:var(--sf2);min-height:120px">').join('')}
+ else if(z==='zes'){zsel=zimgs[+id];$('#vmk').style.display='grid';zdraw();$('#vmk').scrollIntoView({behavior:'smooth'})}
+ else if(z==='zed'){try{$('#vcv').toBlob(bl=>bl?zdl('mockup-'+iv('vk')+'.png',bl,'image/png'):alert('No se pudo exportar. Haz una captura de pantalla.'))}catch{alert('El navegador bloqueó la exportación. Haz una captura de pantalla del mockup.')}}
+ else if(z==='zeo')window.open(zsel,'_blank');
+ else if(z==='zvv'||z==='zvc'||z==='zvg'||z==='zvx'){
+  const v=vers.find(x=>x.id==id);if(!v)return;
+  if(z==='zvv')zopen(v.n,/\.(html?|svg)$/i.test(v.n)?v.x:'<pre style="white-space:pre-wrap;font:14px monospace">'+esc(v.x)+'</pre>');
+  else if(z==='zvc'){atts.push({name:v.n,type:'file',text:v.x});tray();$('#t').value='Parte del archivo adjunto y cambia SOLO esto, dejando todo lo demás exactamente igual. Devuélvelo completo: ';$('#pro').classList.remove('on');$('#t').focus()}
+  else if(z==='zvg')zdl(v.n,v.x,'text/plain');
+  else{vers=vers.filter(x=>x.id!=id);sv('vers',vers);qv('vv')}
+ }
+});
+$('#prb').addEventListener('change',e=>{if(e.target.id==='vk'||e.target.id==='vl')zdraw()});
+$('#prb').addEventListener('input',e=>{if(e.target.id==='vl')zdraw()});
+
+render();
+</script></body></html>
