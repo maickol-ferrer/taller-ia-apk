@@ -2471,7 +2471,7 @@ function vBackground(c,t,tone,kind){
 /* ---- dibujantes de piezas (centro en 0,0, ya trasladado/escalado) ---- */
 function dMuneco(c,S,t,o){
  o=o||{};const ac=o.ac||'',side=o.vista==='lado',D=o.dir<0?-1:1,T=t+(o.ph||0),sn=Math.sin,cs=Math.cos,PI=Math.PI,mx=Math.max;
- let lean=0,hy=0,ax=0,hd=0,tilt=0,bar=0,aA=side?[.12,.22]:[.16,.2],aB=side?[-.1,-.05]:[.16,.2],lA=[.05,.05],lB=side?[-.05,-.05]:[.05,.05];
+ let lean=0,hy=0,ax=0,hd=0,tilt=0,bar=0,aA=side?[.12,.22]:[.36,.42],aB=side?[-.1,-.05]:[.36,.42],lA=side?[.09,.09]:[.11,.09],lB=side?[-.09,-.09]:[.11,.09];
  switch(ac){
   case'camina':case'corre':{const r=ac==='corre',p=T*(r?12:7),a=sn(p),b=sn(p+PI),A=r?.95:.55;hy=-Math.abs(cs(p))*(r?.05:.02);
    if(side){lean=r?.22:.06;const kb=r?1.2:.7,ex=r?.2:0;lA=[a*A,a*A-mx(0,cs(p))*kb-ex];lB=[b*A,b*A-mx(0,-cs(p))*kb-ex];const sw=r?.9:.5,el=r?1.3:.35;aA=[b*sw,b*sw+el];aB=[a*sw,a*sw+el]}
@@ -2579,7 +2579,7 @@ function dArrowHead(c,x,y,ang,s){c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos
 
 /* ---- elementos: dibujan en coordenadas de píxel (px,py) con progreso p (0..1 de entrada) y tiempo local tl ---- */
 const VEL={
- persona(c,e,o){const sz=110*(e.esc||1),tl=o.tl,ph=(e.x||0)*9,m=e.mueve,si=o.si||0,ex=e.vista==='lado'||e.vista==='frente';let ac=String(e.accion||'').replace('senala','señala'),dir=e.dir!=null?(+e.dir<0?-1:1):1,mv=false,t0=0,t1=0;
+ persona(c,e,o){const sz=130*(e.esc||1),tl=o.tl,ph=(e.x||0)*9,m=e.mueve,si=o.si||0,ex=e.vista==='lado'||e.vista==='frente';let ac=String(e.accion||'').replace('senala','señala'),dir=e.dir!=null?(+e.dir<0?-1:1):1,mv=false,t0=0,t1=0;
   if(m){t0=m.en==null?o.en+.6:m.en;t1=t0+(m.dur||1.2);mv=tl>=t0&&tl<t1;if(m.x!=null)dir=m.x<(e.x==null?.5:e.x)?-1:1;if(!ac&&mv)ac='camina'}
   /* vista: de lado solo mientras avanza o en acciones que lo piden; si no, alterna por escena para que no quede siempre igual */
   const forced=/^(empuja|sube|señala|sentado|cae)$/.test(ac),walk=/^(camina|corre)$/.test(ac);
@@ -2617,10 +2617,11 @@ const VEL={
   const col=vnumColor(e.signo||neg?txt:(e.color?'':txt),e.color);
   c.save();vGlow(c,col,24);c.fillStyle=col;c.font='800 '+Math.max(40,e.tam||72)*(e.esc||1)+'px '+VFF;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,0);c.restore();
   dLabel(c,e.texto,(e.tam||72)*.62,14)},
- barra(c,e,o){const w=(e.w||(VH>VW?.5:.22))*VW/VK,h=6,k=vease(vclamp((o.tl-o.en)/(e.dur||1.4))),v=vclamp(e.valor==null?.5:e.valor),col=vcol(e.color)||'#fff';
-  c.save();c.globalAlpha*=.9;c.font='700 13px '+VFF;c.textBaseline='middle';c.fillStyle='#c9c9c9';c.textAlign='left';if('letterSpacing' in c)c.letterSpacing='2px';c.fillText(String(e.etiqueta||'').toUpperCase(),-w/2,-16);
-  c.textAlign='right';c.fillStyle=col;c.fillText(Math.round(v*k*100)+'%',w/2,-16);if('letterSpacing' in c)c.letterSpacing='0px';
-  c.fillStyle='rgba(255,255,255,.16)';vRRect(c,-w/2,0,w,h,3);c.fill();vGlow(c,col,10);c.fillStyle=col;vRRect(c,-w/2,0,Math.max(h,w*v*k),h,3);c.fill();c.restore()},
+ barra(c,e,o){const lab=String(e.etiqueta||'').toUpperCase();c.save();c.font='700 15px '+VFF;if('letterSpacing' in c)c.letterSpacing='2px';const lw=c.measureText(lab).width+c.measureText('100%').width+46;c.restore();
+  const w=Math.max((e.w||(VH>VW?.5:.22))*VW/VK,lw),h=9,k=vease(vclamp((o.tl-o.en)/(e.dur||1.4))),v=vclamp(e.valor==null?.5:e.valor),col=vcol(e.color)||'#fff';
+  c.save();c.globalAlpha*=.95;c.font='700 15px '+VFF;c.textBaseline='middle';c.fillStyle='#c9c9c9';c.textAlign='left';if('letterSpacing' in c)c.letterSpacing='2px';c.fillText(lab,-w/2,-18);
+  c.textAlign='right';c.fillStyle=col;c.fillText(Math.round(v*k*100)+'%',w/2,-18);if('letterSpacing' in c)c.letterSpacing='0px';
+  c.fillStyle='rgba(255,255,255,.26)';vRRect(c,-w/2,0,w,h,4);c.fill();c.fillStyle=col;vRRect(c,-w/2,0,Math.max(h,w*v*k),h,4);c.fill();c.restore()},
  linea(c,e,o){const w=(e.w||.9)*VW/VK*vease(o.p);c.save();c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.setLineDash([7,7]);c.beginPath();c.moveTo(-w/2,0);c.lineTo(w/2,0);c.stroke();c.restore();dLabel(c,e.texto,-18,13)},
  flecha(c,e,o){const dx=((e.x2==null?e.x:e.x2)-e.x)*VW/VK,dy=((e.y2==null?e.y:e.y2)-e.y)*VH/VK,k=vease(vclamp((o.tl-o.en)/(e.dur||.9))),col=vcol(e.color)||'#fff';
   c.save();c.strokeStyle=col;c.lineWidth=4;c.lineCap='round';vGlow(c,col,12);if(e.punteada)c.setLineDash([10,9]);c.beginPath();c.moveTo(0,0);c.lineTo(dx*k,dy*k);c.stroke();c.setLineDash([]);if(k>.6)dArrowHead(c,dx*k,dy*k,Math.atan2(dy,dx),18);c.restore()},
@@ -2754,7 +2755,7 @@ const VPRI={sobre:3,cartel:3,bloques:3,techo:1,fila:5,orbe:4,cuenco:4,telefono:4
 function vBox(e,k){   /* [izq,der,arriba,abajo] aproximados en px */
  const esc=e.esc||1,str=v=>String(v==null?'':v),port=VH>VW;
  switch(e.tipo){
-  case'persona':{const sz=110*esc*k;return[.34*sz,.34*sz,(e.icono?1.2:.85)*sz,(e.nombre?.92:.52)*sz]}
+  case'persona':{const sz=130*esc*k;return[.34*sz,.34*sz,(e.icono?1.2:.85)*sz,(e.nombre?.92:.52)*sz]}
   case'icono':{const r=34*esc*k,lb=str(e.texto||e.nombre),w=Math.max(r,lb.length*11.7*k/2);return[w,w,r,r+(lb?44*k:0)]}
   case'billete':{const sz=80*esc*k;return[.9*sz,.9*sz,.55*sz,e.valor?1.1*sz:.5*sz]}
   case'moneda':{const sz=70*esc*k;return[.5*sz,.5*sz,.5*sz,e.valor?1.05*sz:.5*sz]}
@@ -2765,7 +2766,7 @@ function vBox(e,k){   /* [izq,der,arriba,abajo] aproximados en px */
    if(st==='titulo')return[mx*sz*.31,mx*sz*.31,sz*.7,sz*(L.length>1?1.25:.7)];
    return[mx*sz*.3,mx*sz*.3,sz*.8,sz*.8]}
   case'numero':{const tam=Math.max(40,e.tam||72)*esc*k,w=(str(Math.abs(e.hasta||0)).length+3)*tam*.3;return[w,w,tam*.6,tam*.6+(e.texto?tam*.6+14*k:0)]}
-  case'barra':{const w=(e.w||(port?.5:.22))*VW/2;return[w,w,28*k,14*k]}
+  case'barra':{const w=Math.max((e.w||(port?.5:.22))*VW/2,(String(e.etiqueta||'').length*11+84)/2);return[w,w,32*k,16*k]}
   case'globo':{const tam=(e.tam||17)*k,w=(str(e.texto).length*tam*.58+tam*1.4)/2;return[w,w,tam*.95,tam*1.6]}
   case'reloj':{const r=30*esc*k;return[r,r,r,r+(e.texto?36*k:0)]}
   case'termometro':{const h=230*esc*k;return[24*k,24*k,h/2+25*k,h/2+75*k]}
@@ -2790,7 +2791,7 @@ function vBox(e,k){   /* [izq,der,arriba,abajo] aproximados en px */
 function vLayout(sc,W,H,subsOn){
  const key=W+'x'+H+(subsOn?'s':'n')+(sc.previo?'p':'')+(sc.etiqueta?'e':'')+(sc.sub?'u':'');
  if(sc._lk===key&&sc._pos)return sc._pos;
- const port=H>W,k=port?1.25:1,T=vTop(sc),topLim=T.bottom+(port?38:30),botLim=(subsOn&&sc.sub)?(port?H*.625:H*.835):H-18,side=22,sideR=port?W*.14:22;
+ const port=H>W,k=port?1.5:1,T=vTop(sc),topLim=T.bottom+(port?38:30),botLim=(subsOn&&sc.sub)?(port?H*.6:H*.835):H-18,side=22,sideR=port?W*.14:22;
  const E=sc.elementos,orig=E.map(e=>({x:(e.x==null?.5:e.x)*W,y:(e.y==null?.5:e.y)*H})),pos=orig.map(p=>({...p}));
  const skip=E.map(e=>!!e.mueve||e.tipo==='linea'||e.tipo==='flecha'||e.tipo==='anillo');
  const box=i=>{const b=vBox(E[i],k);return{l:pos[i].x-b[0],r:pos[i].x+b[1],t:pos[i].y-b[2],b:pos[i].y+b[3]}};
@@ -2864,7 +2865,7 @@ function vSubsFx(c,sb,sc,t,fo,style,chunk,cs,tt){
  const sp=fs*.28,maxW=VW*(port?.86:.82),lines=[];let ln=[],lw=0;
  its.forEach(it=>{if(ln.length&&lw+sp+it.wd>maxW){lines.push({it:ln,w:lw});ln=[];lw=0}lw+=(ln.length?sp:0)+it.wd;ln.push(it)});lines.push({it:ln,w:lw});
  lines.forEach(l=>{const m=Math.max(...l.it.map(x=>x.fz));l.asc=m*.82;l.h=m*1.1});
- const tot=lines.reduce((a,l)=>a+l.h,0),cy=port?VH*.72:VH-62-tot/2;
+ const tot=lines.reduce((a,l)=>a+l.h,0),cy=port?VH*.685:VH-62-tot/2;
  c.globalAlpha=fo*vclamp((t-cs)/.08);c.translate(VW/2,cy-tot/2);
  let top=0;
  lines.forEach(l=>{let x=-l.w/2;const y=top+l.asc;top+=l.h;
@@ -2904,7 +2905,7 @@ function vSubs(c,sb,sc,t,fo,style){
  const items=chunk.map(w=>({w,txt:st.up?String(w.w).toUpperCase():String(w.w),wd:0}));
  const sp=fs*(caja?.42:.3),maxW=VW*(port?.78:.82);items.forEach(it=>it.wd=c.measureText(it.txt).width+(caja?fs*.2:0));
  const lines=[];let ln=[],lw=0;items.forEach(it=>{if(ln.length&&lw+sp+it.wd>maxW){lines.push({it:ln,w:lw});ln=[];lw=0}lw+=(ln.length?sp:0)+it.wd;ln.push(it)});lines.push({it:ln,w:lw});
- const lh=fs*(caja?1.32:1.25),totH=lines.length*lh,cy=port?VH*.72:VH-62-totH/2,ap=vclamp((t-cs)/.12),pop=.86+.14*vback(ap);
+ const lh=fs*(caja?1.32:1.25),totH=lines.length*lh,cy=port?VH*.685:VH-62-totH/2,ap=vclamp((t-cs)/.12),pop=.86+.14*vback(ap);
  c.globalAlpha=fo*ap;c.translate(VW/2,cy);c.scale(pop,pop);
  if(st.box){const bw=Math.max(...lines.map(l=>l.w))+fs*1.2,bh=totH+fs*.45;c.fillStyle='rgba(14,14,14,.86)';vRRect(c,-bw/2,-bh/2,bw,bh,fs*.5);c.fill()}
  c.textBaseline='middle';c.textAlign='left';c.lineJoin='round';
@@ -2987,7 +2988,7 @@ function vSparks(c,px,py,age,e){
    opts: scale, W, H, subs, subStyle, bg (fondo), fx {cam,trans,sparks,vig,grain,idle} */
 function vDraw(c,sb,t,opts){
  opts=opts||{};const S=opts.scale||1,F=Object.assign({cam:true,trans:true,sparks:true,vig:true,grain:false,idle:true,foco:true,suelo:true},opts.fx||{});VFX.foco=F.foco;VFX.suelo=F.suelo;VFX.poco=F.poco!==false;
- VW=opts.W||1280;VH=opts.H||720;const port=VH>VW;VK=port?1.25:1;VLANG=sb.idioma||'es';
+ VW=opts.W||1280;VH=opts.H||720;const port=VH>VW;VK=port?1.5:1;VLANG=sb.idioma||'es';
  c.setTransform(S,0,0,S,0,0);c.globalAlpha=1;c.shadowBlur=0;c.shadowOffsetY=0;
  const last=sb.escenas[sb.escenas.length-1],sc=sb.escenas.find(s=>t>=s.ini&&t<s.fin)||(t>=last.fin?last:sb.escenas[0]),si=sb.escenas.indexOf(sc);
  c.fillStyle='#040404';c.fillRect(0,0,VW,VH);
@@ -3294,7 +3295,7 @@ ELEMENTOS (campo "tipo") y sus campos:
 Iconos válidos: dinero, sube, baja, check, x, reloj, regalo, bombilla, libro, candado, llave, corazon, persona, engranaje, carrito, mundo, rayo, estrella, pregunta.
 EXTRAS en cualquier elemento: "en" (segundos de retraso dentro de la escena), "mueve":{"x":0.7,"y":0.5,"en":1,"dur":1.2,"arco":60} para que se desplace (arco = altura del salto en px; la persona camina sola mientras se mueve), "rastro":true (estela de destellos mientras se mueve con "mueve"), "anim" de entrada (pop|cae|rebota|gira|zoom|desliza|desliza-der|desliza-arriba|desliza-abajo|ninguna), "idle" movimiento continuo (flota|pulso|orbita|tiembla|rebota|gira), "sonido":"nombre" (efecto de sonido propio; si no lo pones se usa uno automático; "ninguno" = silencio).
 EXTRAS en la escena: "fondo" (rejilla|ciudad|estrellas|particulas|lluvia|ondas|aurora), "fx":["glitch"|"flash"|"zoom"|"shake"|"barrido"|"giro"], "camara":{"x":0.6,"y":0.5,"zoom":1.3} (la cámara viaja y se acerca a ese punto durante la escena; deja las piezas importantes cerca de ese punto porque las de los bordes quedan fuera), "foco":false (apaga el foco de luz que sigue al protagonista), "previo":"TEXTO PEQUEÑO\nTEXTO PRINCIPAL" (rótulo con marco sobre la etiqueta), "sfx":[{"t":1.2,"s":"golpe"}] para sonidos extra en un momento, y "resalta":[{"p":"palabra del audio","c":"verde|rojo|amarillo"}] para colorear palabras clave de los subtítulos.
-MOVIMIENTO Y LUZ: la app mueve la cámara sola. Mezcla vistas de lado y de frente, y combina al muñeco con objetos (sobres, cartel, bloques, techo) como en un cuento visual. Usa "orbe" para la idea de dinero más grande del video, "camara" (zoom hacia un punto) en los momentos clave, "rastro":true cuando algo viaja de un lado a otro, "fila" con "destacar" para comparar personas, "telefono" para saldos, "cuenco" para progreso y "brillos" para celebrar. Alterna fx "barrido" y "giro" en los cambios de escena.
+MOVIMIENTO Y LUZ: la app mueve la cámara sola. Mezcla vistas de lado y de frente, y combina al muñeco con objetos (sobres, cartel, bloques, techo) como en un cuento visual. GANCHO: la primera escena abre con una cifra grande o una pregunta fuerte (pieza numero o texto grande), nunca con solo una etiqueta. CIERRE: la última escena muestra la cuenta exacta y real con numero o texto grande (ej: 48 x $11 = $528) y una frase final corta que se quede en la mente. Usa "orbe" para la idea de dinero más grande del video, "camara" (zoom hacia un punto) en los momentos clave, "rastro":true cuando algo viaja de un lado a otro, "fila" con "destacar" para comparar personas, "telefono" para saldos, "cuenco" para progreso y "brillos" para celebrar. Alterna fx "barrido" y "giro" en los cambios de escena.
 MOVIMIENTO: nada debe quedar quieto. El protagonista siempre tiene "accion" (camina o corre hacia algo con "mueve", celebra al ganar, triste al perder, salta para sorprender), las monedas y billetes entran con "cae" o "rebota" y flotan, las cifras entran con "zoom". Separa bien las piezas: nunca dos piezas en el mismo sitio ni textos encimados (distancia mínima 0.12 entre centros) y la primera pieza debajo de la etiqueta con y>=0.28.
 CIFRAS: solo muestras números o montos que se digan en el audio, o cálculos exactos con ellos (ej: si el audio da un precio y un 20%, muestras el 20% real de ese precio). Si el audio no dice cifras, no inventes ninguna: usa íconos, flechas o gráficas sin números. Cada cifra en pantalla debe coincidir con lo que se está diciendo en ese momento.
 PRIMERA ESCENA: es el gancho y debe verse limpia: una sola línea de texto arriba (usa "etiqueta" O "previo", nunca las dos) y máximo 2 piezas.
